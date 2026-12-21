@@ -961,6 +961,7 @@ async function generate(change){
     await renderResult();
     $("#result").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     if (seq.consejo) msg("#genMsg", "💡 " + seq.consejo);
+    if (!change && seq?.stories?.length) trasCrear(lastIdea, seq.stories);
   } catch (e) {
     if (e?.code === "sin_clave" && !change) { seq = fallbackSeq(lastIdea, count); await renderResult(); msg("#genMsg", "La IA todavía no está activada: te las he montado con tu texto tal cual."); }
     else msg("#genMsg", IA_ERR[e?.code] || "No se han podido crear. Vuelve a intentarlo.");
@@ -1028,7 +1029,31 @@ let plan = null;
 const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 function lunesDe(off){ const d = new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate() - (d.getDay()+6)%7 + 7*off); return d; }
 const semanaSel = () => iso(lunesDe(+$("#planWeek").value || 0));
-const hechoKey = (i) => `hecho:${current}:${semanaSel()}:${i}`;
+const hechoKey = (i, sem) => `hecho:${current}:${sem || semanaSel()}:${i}`;
+let desdePlan = null; // el día del plan del que salen las stories que se están creando
+// Apunta en el plan lo que se ha hecho de verdad y, si es distinto, la IA reajusta los días que quedan
+async function apuntarEnPlan(dia, semana, hecho, extra){
+  try {
+    const r = await ia({ accion:"reajustar", marca_id: current, semana, dia, hecho, ...extra });
+    if (r?.sin_plan || !Array.isArray(r?.dias)) return false;
+    localStorage.setItem(hechoKey(dia, semana), "1");
+    if (semanaSel() === semana) { plan = r; renderPlan(); }
+    msg("#planMsg", `He apuntado en tu plan lo que hiciste el ${DIAS[dia].toLowerCase()} y he reajustado los días que quedan.`);
+    return true;
+  } catch { return false; }
+}
+function trasCrear(idea, stories){
+  const hoyLunes = iso(lunesDe(0)), hoyIdx = (new Date().getDay() + 6) % 7;
+  const d = desdePlan; desdePlan = null;
+  const semana = d?.semana || hoyLunes, dia = d ? d.i : hoyIdx;
+  if (d && idea.trim() === d.texto.trim()) {   // ha hecho lo del plan: solo se marca como hecho
+    localStorage.setItem(hechoKey(dia, semana), "1"); if (semanaSel() === semana) renderPlan(); return;
+  }
+  const k = `${current}:${semana}:${dia}`; if (trasCrear.hechos.has(k)) return; trasCrear.hechos.add(k);
+  const titulos = stories.map((st, k) => `${k+1}. ` + (st.bloques || []).map(b => b.texto).join(" / ")).join("\n");
+  apuntarEnPlan(dia, semana, idea + "\n\nStories que ha creado:\n" + titulos, { objetivo: goal, stories: stories.length });
+}
+trasCrear.hechos = new Set();
 function planTxt(){ return plan?.dias?.map(d => `${d.dia}: ${d.titulo}`).join("\n") || ""; }
 // Sin IA: la semana tipo, con temas de su banco de ideas
 const SEMANA_BASE = [
@@ -1070,15 +1095,28 @@ function renderPlan(){
     meta("Qué grabar", d.que_grabar); meta("Formato", d.formato + (d.stories ? ` · ${d.stories} ${d.stories === 1 ? "story" : "stories"}` : "")); meta("Sticker", d.sticker); meta("Cierre", d.cta);
     const acts = document.createElement("div"); acts.className = "acts";
     const go = document.createElement("button"); go.className = "btn sm"; go.type = "button"; go.textContent = "Crear estas stories";
-    go.onclick = () => usarDia(d);
+    go.onclick = () => usarDia(d, i);
+    const otra = document.createElement("button"); otra.className = "btn sec sm"; otra.type = "button"; otra.textContent = "Hice otra cosa";
+    const caja = document.createElement("div"); caja.className = "otra"; caja.hidden = true;
+    const ta = document.createElement("textarea"); ta.rows = 3; ta.placeholder = "Cuéntame qué subiste este día (p. ej. «enseñé el antes y después de un tatuaje y pregunté si se lo harían»)";
+    ta.style.cssText = "width:100%;margin-top:8px;font:inherit;font-size:14px;padding:8px;border-radius:8px;border:1px solid #ccc;box-sizing:border-box";
+    const ok = document.createElement("button"); ok.className = "btn sm"; ok.type = "button"; ok.textContent = "Actualizar el plan"; ok.style.marginTop = "6px";
+    ok.onclick = async () => {
+      const t = ta.value.trim(); if (!t) { ta.focus(); return; }
+      ok.disabled = true; ok.innerHTML = '<span class="spin"></span>Reajustando…';
+      const hecho = await apuntarEnPlan(i, semanaSel(), t, {});
+      if (!hecho) { ok.disabled = false; ok.textContent = "Actualizar el plan"; msg("#planMsg", "No he podido actualizar el plan. Vuelve a intentarlo."); }
+    };
+    otra.onclick = () => { caja.hidden = !caja.hidden; if (!caja.hidden) ta.focus(); };
+    caja.append(ta, ok);
     const lab = document.createElement("label"); lab.className = "chk"; const ck = document.createElement("input"); ck.type = "checkbox"; ck.checked = card.classList.contains("hecho");
     ck.onchange = () => { if (ck.checked) localStorage.setItem(hechoKey(i), "1"); else localStorage.removeItem(hechoKey(i)); card.classList.toggle("hecho", ck.checked); };
-    lab.append(ck, "Hecho"); acts.append(go, lab); card.append(acts);
+    lab.append(ck, "Hecho"); acts.append(go, otra, lab); card.append(acts, caja);
     box.append(card);
   });
   if (hoyEl) requestAnimationFrame(() => box.scrollTo({ left: hoyEl.offsetLeft - box.offsetLeft - 2, behavior: "auto" }));
 }
-function usarDia(d){
+function usarDia(d, i){
   const partes = [d.titulo + ".", d.idea];
   if (d.sticker) partes.push("Sticker: " + d.sticker + ".");
   if (d.cta) partes.push("Cierre: " + d.cta + ".");
@@ -1086,6 +1124,7 @@ function usarDia(d){
   if (GOALS.includes(d.objetivo)) { goal = d.objetivo; chips("#goals", GOALS.map(g => [g,g]), () => goal, v => goal = v); }
   const n = Math.min(5, Math.max(1, +d.stories || 3)); count = n; chips("#counts", [1,2,3,4,5,6,7,8,9,10].map(k => [k, String(k)]), () => count, v => count = v);
   msg("#grabarHint", d.que_grabar ? "Para estas stories: " + d.que_grabar : "");
+  desdePlan = { i, semana: semanaSel(), texto: $("#idea").value };
   $("#drop").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
 }
 async function loadPlan(){
