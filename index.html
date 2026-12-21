@@ -400,6 +400,21 @@ function wrapLines(ctx, text, maxW){
 const COMP_N = { completa:"Foto entera", marco:"Foto con marco", mini:"Foto pequeña + texto", dos:"2 fotos", tres:"3 fotos", "antes-despues":"Antes y después" };
 const COMP_FOTOS = { completa:1, marco:1, mini:1, dos:2, tres:3, "antes-despues":2 };
 function mediaOf(m){ if (m && m.tagName === "VIDEO" && m.readyState < 2) return m.poster0 || null; return m || null; }
+// Recorte de una foto (por ejemplo, solo el vídeo viral de una captura del feed). r = {x,y,w,h} de 0 a 1
+const cropCache = new WeakMap();
+function recortar(img, r){
+  if (!img || !r || img.tagName === "VIDEO" || (r.w >= .98 && r.h >= .98)) return img;
+  const key = [r.x, r.y, r.w, r.h].map(v => v.toFixed(4)).join(",");
+  let m = cropCache.get(img); if (!m) { m = new Map(); cropCache.set(img, m); }
+  if (m.has(key)) return m.get(key);
+  const iw = img.videoWidth || img.naturalWidth || img.width, ih = img.videoHeight || img.naturalHeight || img.height;
+  const sx = Math.max(0, r.x*iw), sy = Math.max(0, r.y*ih), sw = Math.min(iw - sx, r.w*iw), sh = Math.min(ih - sy, r.h*ih);
+  if (sw < 8 || sh < 8) return img;
+  const c = document.createElement("canvas"); c.width = Math.round(sw); c.height = Math.round(sh);
+  c.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
+  if (img.caras) c.caras = img.caras.map(f => ({ x:(f.x - r.x)/r.w, y:(f.y - r.y)/r.h, w:f.w/r.w, h:f.h/r.h })).filter(f => f.x + f.w > 0 && f.x < 1 && f.y + f.h > 0 && f.y < 1);
+  m.set(key, c); return c;
+}
 function cover(ctx, img, x, y, w, h, enf, osc, caras, zoom){
   const iw = img.videoWidth || img.naturalWidth || img.width, ih = img.videoHeight || img.naturalHeight || img.height;
   const r = Math.max(w/iw, h/ih) * Math.max(1, zoom || 1), dw = iw*r, dh = ih*r;
@@ -449,7 +464,7 @@ function drawStory(cv, s, brand, photos){
   const ctx = cv.getContext("2d"), pals = palettes(brand.colores);
   let pal = pals[s.paleta] || pals.marca;
   ctx.clearRect(0,0,W,H);
-  const lista = (Array.isArray(s.fotos) && s.fotos.length ? s.fotos : (s.foto != null ? [s.foto] : [])).map(k => mediaOf(photos[k])).filter(Boolean);
+  const lista = (Array.isArray(s.fotos) && s.fotos.length ? s.fotos : (s.foto != null ? [s.foto] : [])).map((k, i) => i === 0 ? recortar(mediaOf(photos[k]), s.recorte) : mediaOf(photos[k])).filter(Boolean);
   let comp = COMP_N[s.composicion] ? s.composicion : "completa";
   if (!lista.length) comp = "nada";
   const foto = i => lista[i % lista.length];
@@ -759,7 +774,7 @@ $("#brandSel").onchange = e => { current = e.target.value; applyBrand(); };
 function blobFromCanvas(c){ return new Promise(r => c.toBlob(r, "image/jpeg", .82)); }
 function frameOf(el){
   const iw = el.videoWidth || el.naturalWidth || el.width, ih = el.videoHeight || el.naturalHeight || el.height;
-  const sc = Math.min(1, 768 / Math.max(iw, ih)), c = document.createElement("canvas");
+  const sc = Math.min(1, 1024 / Math.max(iw, ih)), c = document.createElement("canvas");
   c.width = Math.round(iw*sc); c.height = Math.round(ih*sc);
   c.getContext("2d").drawImage(el, 0, 0, c.width, c.height); return c;
 }
@@ -876,6 +891,40 @@ function fallbackSeq(idea, n){
   if (sticker && out.length && !out.some(s => s.sticker)) out[0].sticker = sticker;
   return { stories: out.length ? out : [{ foto: nf ? 0 : null, paleta:"marca", sticker:"", bloques:[{ texto: idea || "Tu texto aquí", rol:"titulo", estilo:"caja", zona:"centro" }] }] };
 }
+function okRecorte(r){
+  if (!r || typeof r !== "object") return null;
+  let { x, y, w, h } = r; if (![x, y, w, h].every(v => typeof v === "number" && isFinite(v))) return null;
+  x = Math.max(0, Math.min(.95, x)); y = Math.max(0, Math.min(.95, y)); w = Math.min(1 - x, Math.max(.05, w)); h = Math.min(1 - y, Math.max(.05, h));
+  return (w >= .98 && h >= .98) ? null : { x, y, w, h };
+}
+// Editor de recorte: arrastra un rectángulo sobre la foto
+function editarRecorte(img, actual, listo){
+  const ov = document.createElement("div");
+  ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px";
+  const p = document.createElement("p"); p.style.cssText = "color:#fff;margin:0;font-size:15px;text-align:center"; p.textContent = "Arrastra el dedo o el ratón para marcar la parte de la foto que quieres enseñar.";
+  const cv = document.createElement("canvas"); cv.style.cssText = "max-width:100%;max-height:70vh;touch-action:none;border-radius:6px;cursor:crosshair";
+  const iw = img.videoWidth || img.naturalWidth || img.width, ih = img.videoHeight || img.naturalHeight || img.height;
+  const sc = Math.min(1, 1200 / Math.max(iw, ih)); cv.width = Math.round(iw*sc); cv.height = Math.round(ih*sc);
+  const ctx = cv.getContext("2d"); let r = actual ? { ...actual } : null, ini = null;
+  const pintar = () => {
+    ctx.drawImage(img, 0, 0, cv.width, cv.height);
+    if (!r) return;
+    ctx.fillStyle = "rgba(0,0,0,.55)"; ctx.beginPath(); ctx.rect(0, 0, cv.width, cv.height);
+    ctx.rect(r.x*cv.width, r.y*cv.height, r.w*cv.width, r.h*cv.height); ctx.fill("evenodd");
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.strokeRect(r.x*cv.width, r.y*cv.height, r.w*cv.width, r.h*cv.height);
+  };
+  const pos = e => { const b = cv.getBoundingClientRect(); return { x:Math.max(0, Math.min(1, (e.clientX - b.left)/b.width)), y:Math.max(0, Math.min(1, (e.clientY - b.top)/b.height)) }; };
+  cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); ini = pos(e); r = { x:ini.x, y:ini.y, w:0, h:0 }; pintar(); };
+  cv.onpointermove = e => { if (!ini) return; const q = pos(e); r = { x:Math.min(ini.x, q.x), y:Math.min(ini.y, q.y), w:Math.abs(q.x - ini.x), h:Math.abs(q.y - ini.y) }; pintar(); };
+  cv.onpointerup = () => { ini = null; };
+  const fila = document.createElement("div"); fila.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;justify-content:center";
+  const b = (t, cls, fn) => { const x = document.createElement("button"); x.className = "btn " + cls; x.textContent = t; x.onclick = fn; fila.append(x); };
+  const cerrar = () => ov.remove();
+  b("Listo", "", () => { listo(r && r.w > .03 && r.h > .03 ? okRecorte(r) : null); cerrar(); });
+  b("Foto entera", "sec", () => { listo(null); cerrar(); });
+  b("Cancelar", "sec", cerrar);
+  ov.append(p, cv, fila); document.body.append(ov); pintar();
+}
 function clean(r){
   const okR = Object.keys(ROLES), okE = Object.keys(EST_N), okZ = Object.keys(ZON_N), okP = Object.keys(PAL_N);
   const st = (Array.isArray(r?.stories) ? r.stories : []).slice(0, 10).map(s => ({
@@ -883,6 +932,7 @@ function clean(r){
     fotos: (Array.isArray(s.fotos) ? s.fotos : []).filter(k => Number.isInteger(k) && k >= 0 && k < photos.length).slice(0, 3),
     composicion: COMP_N[s.composicion] ? s.composicion : "completa",
     alinear: s.alinear === "centro" ? "centro" : "izquierda", fotoTam: 1,
+    recorte: okRecorte(s.recorte),
     paleta: okP.includes(s.paleta) ? s.paleta : "marca",
     oscurecer: typeof s.oscurecer === "number" ? s.oscurecer : .2,
     enfoque: ["arriba","centro","abajo"].includes(s.enfoque) ? s.enfoque : "centro",
@@ -1082,7 +1132,7 @@ async function renderResult(){
     const row = document.createElement("div"); row.className = "row";
     { const d = document.createElement("button"); d.className = "btn sm"; d.textContent = "Guardar"; d.onclick = () => save(cv, i, d); row.append(d); }
     const fotoMap = { "": "Fondo de color" }; photos.forEach((m, k) => fotoMap[k] = (m.tagName === "VIDEO" ? "Vídeo " : "Foto ") + (k+1));
-    const fs = sel(fotoMap, s.foto ?? "", v => { s.foto = v === "" ? null : +v; if (s.foto == null) s.fotos = []; else { s.fotos = (s.fotos || []).slice(); s.fotos[0] = s.foto; } ft.hidden = s.foto == null; redraw(); }); fs.style.flex = "1";
+    const fs = sel(fotoMap, s.foto ?? "", v => { s.foto = v === "" ? null : +v; if (s.foto == null) s.fotos = []; else { s.fotos = (s.fotos || []).slice(); s.fotos[0] = s.foto; } ft.hidden = rb.hidden = s.foto == null; s.recorte = null; redraw(); }); fs.style.flex = "1";
     const cs = sel(COMP_N, s.composicion || "completa", v => {
       s.composicion = v;
       // si la composición pide más fotos, coge las siguientes que hayas subido
@@ -1095,7 +1145,9 @@ async function renderResult(){
     const ftr = document.createElement("input"); ftr.type = "range"; ftr.min = .6; ftr.max = 1.6; ftr.step = .05; ftr.value = s.fotoTam || 1; ftr.style.flex = "1";
     ftr.oninput = () => { s.fotoTam = +ftr.value; redraw(); };
     ft.append("Tamaño de la foto", ftr); ft.hidden = s.foto == null;
-    row.append(fs, ps, cs, ft);
+    const rb = document.createElement("button"); rb.className = "btn sec sm"; rb.textContent = s.recorte ? "Recortar ✓" : "Recortar foto"; rb.hidden = s.foto == null;
+    rb.onclick = () => { const im = mediaOf(photos[s.foto]); if (im) editarRecorte(im, s.recorte, r => { s.recorte = r; rb.textContent = r ? "Recortar ✓" : "Recortar foto"; redraw(); }); };
+    row.append(fs, ps, cs, ft, rb);
     const det = document.createElement("details"), sum = document.createElement("summary");
     sum.textContent = "Cambiar textos y colocación"; det.append(sum);
     const enf = document.createElement("div"); enf.className = "row";
