@@ -400,10 +400,16 @@ function wrapLines(ctx, text, maxW){
 const COMP_N = { completa:"Foto entera", marco:"Foto con marco", mini:"Foto pequeña + texto", dos:"2 fotos", tres:"3 fotos", "antes-despues":"Antes y después" };
 const COMP_FOTOS = { completa:1, marco:1, mini:1, dos:2, tres:3, "antes-despues":2 };
 function mediaOf(m){ if (m && m.tagName === "VIDEO" && m.readyState < 2) return m.poster0 || null; return m || null; }
-function cover(ctx, img, x, y, w, h, enf, osc){
+function cover(ctx, img, x, y, w, h, enf, osc, caras){
   const iw = img.videoWidth || img.naturalWidth || img.width, ih = img.videoHeight || img.naturalHeight || img.height;
   const r = Math.max(w/iw, h/ih), dw = iw*r, dh = ih*r;
   const dy = enf === "arriba" ? y : enf === "abajo" ? y + h - dh : y + (h - dh)/2;
+  // las caras de la foto, pasadas a coordenadas de la story (para que el texto no las tape)
+  if (caras && img.caras) for (const c of img.caras) {
+    const x0 = Math.max(x, x + (w - dw)/2 + c.x*dw), y0 = Math.max(y, dy + c.y*dh);
+    const x1 = Math.min(x + w, x + (w - dw)/2 + (c.x + c.w)*dw), y1 = Math.min(y + h, dy + (c.y + c.h)*dh);
+    if (x1 > x0 && y1 > y0) caras.push({ x0, y0, x1, y1 });
+  }
   ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
   ctx.drawImage(img, x + (w - dw)/2, dy, dw, dh);
   if (osc) { ctx.fillStyle = `rgba(0,0,0,${osc})`; ctx.fillRect(x, y, w, h); }
@@ -452,18 +458,19 @@ function drawStory(cv, s, brand, photos){
   const fondo = (comp === "marco" || comp === "mini") ? (brand.colores?.secundario || pal.fondo) : pal.fondo;
   ctx.fillStyle = fondo; ctx.fillRect(0,0,W,H);
   let R = { arriba:[TOP + 70, H/2], centro:[0, H], abajo:[H/2, H - BOT - 30] }, sobreFoto = comp !== "nada" && comp !== "marco" && comp !== "mini", centroLibre = false;
+  const caras = [];
   const g = 12;
-  if (comp === "completa") { cover(ctx, foto(0), 0, 0, W, H, enf, osc); centroLibre = true; }
+  if (comp === "completa") { cover(ctx, foto(0), 0, 0, W, H, enf, osc, caras); centroLibre = true; }
   else if (comp === "dos") {
-    cover(ctx, foto(0), 0, 0, W, H/2 - g/2, enf, osc); cover(ctx, foto(1), 0, H/2 + g/2, W, H/2 - g/2, enf, osc);
+    cover(ctx, foto(0), 0, 0, W, H/2 - g/2, enf, osc, caras); cover(ctx, foto(1), 0, H/2 + g/2, W, H/2 - g/2, enf, osc, caras);
     R = { arriba:[TOP + 40, H/2], centro:[0, H], abajo:[H/2, H - BOT - 30] };
   } else if (comp === "tres") {
     const t = Math.round(H*.55);
-    cover(ctx, foto(0), 0, 0, W, t - g/2, enf, osc);
-    cover(ctx, foto(1), 0, t + g/2, W/2 - g/2, H - t - g/2, enf, osc); cover(ctx, foto(2), W/2 + g/2, t + g/2, W/2 - g/2, H - t - g/2, enf, osc);
+    cover(ctx, foto(0), 0, 0, W, t - g/2, enf, osc, caras);
+    cover(ctx, foto(1), 0, t + g/2, W/2 - g/2, H - t - g/2, enf, osc, caras); cover(ctx, foto(2), W/2 + g/2, t + g/2, W/2 - g/2, H - t - g/2, enf, osc, caras);
     R = { arriba:[TOP + 40, t], centro:[t - 200, t + 200], abajo:[t, H - BOT - 30] };
   } else if (comp === "antes-despues") {
-    cover(ctx, foto(0), 0, 0, W/2 - g/2, H, enf, osc); cover(ctx, foto(1), W/2 + g/2, 0, W/2 - g/2, H, enf, osc);
+    cover(ctx, foto(0), 0, 0, W/2 - g/2, H, enf, osc, caras); cover(ctx, foto(1), W/2 + g/2, 0, W/2 - g/2, H, enf, osc, caras);
     const f = fontFor(brand, "cuerpo", .95); ctx.font = f.css; ctx.textBaseline = "top"; ctx.textAlign = "left";
     [["Antes", W/4], ["Después", 3*W/4]].forEach(([t, cx]) => {
       const w = ctx.measureText(t).width + 44;
@@ -510,10 +517,11 @@ function drawStory(cv, s, brand, photos){
       lines = wrapLines(ctx, b.texto || "", hi + 1);
     }
     const lh = f.size * f.lh;
-    return { b: { ...b, estilo: est }, f, lines, lh, box, pad, h: lh*lines.length + (box ? 40 : 0) };
+    ctx.font = f.css; const w = Math.max(...lines.map(l => ctx.measureText(l).width)) + 2*pad;
+    return { b: { ...b, estilo: est }, f, lines, lh, box, pad, w, h: lh*lines.length + (box ? 40 : 0) };
   });
   const alto = m => m.reduce((a, x, i) => a + x.h + (i ? (x.box && m[i-1].box ? 4 : 30) : 0), 0);
-  const pintar = (m, y) => { m.forEach((x, i) => { if (i) y += x.box && m[i-1].box ? 4 : 30; paintBlock(ctx, x, y + 8, pal, sobreFoto ? null : fondo, izq); y += x.h; }); };
+  const pintar = (m, y, bx) => { m.forEach((x, i) => { if (i) y += x.box && m[i-1].box ? 4 : 30; paintBlock(ctx, x, y + 8, pal, sobreFoto ? null : fondo, bx ?? (izq ? 60 : null)); y += x.h; }); };
   let warn = false;
   if (comp === "marco" || comp === "mini") {
     // texto arriba, la captura en medio (sin girar) y texto abajo, todo centrado en la zona segura
@@ -533,17 +541,40 @@ function drawStory(cv, s, brand, photos){
     if (total > (H - BOT - 10) - (TOP + 10) + 20) warn = true;
     return warn;
   }
+  // NUNCA encima de una cara: si el texto la pisa, se busca el hueco libre más cercano (arriba/abajo, o al otro lado)
+  const ocupado = caras.map(c => ({ x0:c.x0 - 24, y0:c.y0 - 24, x1:c.x1 + 24, y1:c.y1 + 24 }));
+  // con una cara en una foto entera, todos los textos van juntos en un solo bloque, en el hueco libre
+  if (caras.length && comp === "completa") {
+    const todos = [...zonas.arriba, ...zonas.centro, ...zonas.abajo];
+    const abajo = todos.length && todos[0].zona === "abajo";
+    zonas.arriba = abajo ? [] : todos; zonas.abajo = abajo ? todos : []; zonas.centro = [];
+  }
+  const choca = (r) => ocupado.some(o => r.x0 < o.x1 && r.x1 > o.x0 && r.y0 < o.y1 && r.y1 > o.y0);
   for (const [z, bl] of Object.entries(zonas)) {
     if (!bl.length) continue;
-    const m = medir(bl), total = alto(m);
+    const m = medir(bl), total = alto(m), ancho = Math.max(...m.map(x => x.w));
     const [a, bb] = R[z];
     let y = z === "arriba" ? a : z === "abajo" ? bb - total : a + (bb - a - total)/2;
+    let bx = izq ? 60 : (W - ancho)/2;
+    const rect = (yy, xx) => ({ x0:xx, y0:yy - 16, x1:xx + ancho, y1:yy + total + 16 });
+    if (ocupado.length && choca(rect(y, bx))) {
+      const lados = izq ? [60, W - 60 - ancho] : [(W - ancho)/2, 60, W - 60 - ancho];
+      let mejor = null;
+      for (const xx of lados) for (let yy = TOP + 10; yy + total <= H - BOT + 60; yy += 10) {
+        if (choca(rect(yy, xx))) continue;
+        const coste = Math.abs(yy - y) + (xx === bx ? 0 : 260);
+        if (!mejor || coste < mejor.c) mejor = { y:yy, x:xx, c:coste };
+      }
+      if (mejor) { y = mejor.y; bx = mejor.x; }
+    }
     if (y < TOP - 10 || y + total > H - BOT + 10) warn = true;
-    pintar(m, y);
+    ocupado.push(rect(y, bx));
+    pintar(m, y, izq || bx !== (W - ancho)/2 ? bx : null);
   }
   return warn;
 }
-function paintBlock(ctx, {b, f, lines, lh, pad}, y, pal, plain, izq){
+function paintBlock(ctx, {b, f, lines, lh, pad}, y, pal, plain, bx){
+  const izq = typeof bx === "number";
   const est = b.estilo || "caja";
   let bg = null, fg = pal.texto;
   if (est === "caja") { bg = pal.caja; fg = pal.sobre; }
@@ -553,7 +584,7 @@ function paintBlock(ctx, {b, f, lines, lh, pad}, y, pal, plain, izq){
   // sobre fondo liso, una caja del mismo color que el fondo no se vería
   if (bg && plain && bg.toUpperCase() === plain.toUpperCase()) { bg = pal.acento; fg = plain; }
   ctx.font = f.css; ctx.textBaseline = "top"; ctx.textAlign = "left";
-  const padX = pad ?? (b.rol === "titulo" || b.rol === "destacado" ? 32 : 66), padY = 24, X0 = 60;
+  const padX = pad ?? (b.rol === "titulo" || b.rol === "destacado" ? 32 : 66), padY = 24, X0 = izq ? bx : 60;
   const maxW = Math.max(...lines.map(l => ctx.measureText(l).width));
   // como en Instagram: un solo bloque rectangular con esquinas suaves para todo el texto
   if (bg) {
@@ -728,10 +759,31 @@ function frameOf(el){
   c.width = Math.round(iw*sc); c.height = Math.round(ih*sc);
   c.getContext("2d").drawImage(el, 0, 0, c.width, c.height); return c;
 }
+// Detector de caras (MediaPipe, funciona en el propio móvil, sin coste). Se carga solo cuando hay fotos.
+let faceDet = null;
+function detector(){
+  if (!faceDet) faceDet = (async () => {
+    const v = await import("./lib/mediapipe/vision_bundle.mjs");
+    const fs = await v.FilesetResolver.forVisionTasks(new URL("lib/mediapipe/wasm", location.href).href);
+    return v.FaceDetector.createFromOptions(fs, { baseOptions:{ modelAssetPath: new URL("lib/mediapipe/blaze_face_short_range.tflite", location.href).href, delegate:"CPU" }, runningMode:"IMAGE", minDetectionConfidence:.45 });
+  })().catch(e => { console.warn("caras", e); return null; });
+  return faceDet;
+}
+async function buscarCaras(el, c){
+  try {
+    const d = await detector(); if (!d) return;
+    const r = d.detect(c);
+    // la cara con algo de margen: frente, pelo y barbilla
+    el.caras = (r.detections || []).map(x => { const b = x.boundingBox; return { x:(b.originX - b.width*.25)/c.width, y:(b.originY - b.height*.45)/c.height, w:b.width*1.5/c.width, h:b.height*1.8/c.height }; });
+    if (el.poster0) el.poster0.caras = el.caras;
+    if (el.caras.length) rerenderAll();
+  } catch (e) { console.warn("caras", e); }
+}
 function addMedia(el){
   photos.push(el);
   const c = frameOf(el); el.thumb = c.toDataURL("image/jpeg", .7);
   if (el.tagName === "VIDEO") { el.poster0 = c; }
+  buscarCaras(el, c);
   blobFromCanvas(c).then(b => { const k = photos.indexOf(el); if (k >= 0) photoBlobs[k] = b; });
   renderThumbs(); rerenderAll(); startLoop();
 }
