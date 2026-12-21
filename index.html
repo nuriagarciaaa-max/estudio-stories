@@ -544,10 +544,14 @@ function drawStory(cv, s, brand, photos){
     const img = foto(0), iw = img.videoWidth || img.naturalWidth || img.width, ih = img.videoHeight || img.naturalHeight || img.height;
     const libre = (H - BOT - 10) - (TOP + 10) - hA - hB - (hA ? sep : 0) - (hB ? sep : 0);
     // «Tamaño de la foto»: más grande puede ocupar también los márgenes de arriba y abajo
-    const tam = s.fotoTam || 1, extra = Math.max(0, Math.min(1, (tam - 1) / .5)) * (TOP + BOT - 100);
-    let w = Math.min(W - 40, (comp === "mini" ? 600 : 820) * tam), h = w * ih / iw;
-    const tope = libre + extra;
-    if (h > tope) { h = Math.max(320, tope); w = h * iw / ih; }
+    // «Tamaño de la foto»: parte del tamaño que cabe entre los textos y lo multiplica (0,6× a 1,6×), también en capturas largas
+    const tam = s.fotoTam || 1;
+    let w = comp === "mini" ? 600 : 820, h = w * ih / iw;
+    if (h > Math.max(480, libre + 160)) { h = Math.max(480, libre + 160); w = h * iw / ih; }
+    w *= tam; h *= tam;
+    const maxH = H - 80 - hA - hB - (hA ? sep : 0) - (hB ? sep : 0);
+    if (w > W - 40) { h *= (W - 40) / w; w = W - 40; }
+    if (h > maxH) { w *= maxH / h; h = maxH; }
     const total = hA + (hA ? sep : 0) + h + (hB ? sep : 0) + hB;
     const zona = (H - BOT - 10) - (TOP + 10);
     let y = total <= zona ? TOP + 10 + (zona - total) / 2 : Math.max(40, (H - total) / 2);
@@ -634,6 +638,22 @@ const sb = window.supabase.createClient(SUPA_URL, SUPA_KEY);
 // ---------- estado ----------
 let isAdmin = false, perfil = null;
 let brands = {};          // id -> marca
+// Versión: si se publica una nueva, la página se actualiza (o avisa si estás a medias)
+const BUILD = "v20261221-2";
+async function mirarVersion(){
+  try {
+    const t = await (await fetch(location.pathname + "?nc=" + Date.now(), { cache: "no-store" })).text();
+    if (!t.includes('BUILD = "') || t.includes(BUILD)) return;
+    if (!seq) { location.reload(); return; }
+    if (document.getElementById("nuevaVersion")) return;
+    const d = document.createElement("div"); d.id = "nuevaVersion";
+    d.style.cssText = "position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#2A201E;color:#fff;padding:10px 14px;border-radius:12px;z-index:98;display:flex;gap:10px;align-items:center;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.25)";
+    const bt = document.createElement("button"); bt.className = "btn sm"; bt.textContent = "Actualizar"; bt.onclick = () => location.reload();
+    d.append("Hay una versión nueva de la app.", bt); document.body.append(d);
+  } catch {}
+}
+setTimeout(mirarVersion, 3000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) mirarVersion(); });
 let cuentas = [];         // perfiles de clientas (solo admin)
 let current = null;       // id de la marca activa
 let photos = [];          // HTMLImageElement
@@ -1171,17 +1191,18 @@ async function renderResult(){
     const row = document.createElement("div"); row.className = "row";
     { const d = document.createElement("button"); d.className = "btn sm"; d.textContent = "Guardar"; d.onclick = () => save(cv, i, d); row.append(d); }
     const fotoMap = { "": "Fondo de color" }; photos.forEach((m, k) => fotoMap[k] = (m.tagName === "VIDEO" ? "Vídeo " : "Foto ") + (k+1));
-    const fs = sel(fotoMap, s.foto ?? "", v => { s.foto = v === "" ? null : +v; if (s.foto == null) s.fotos = []; else { s.fotos = (s.fotos || []).slice(); s.fotos[0] = s.foto; } ft.hidden = rb.hidden = s.foto == null; s.recorte = null; redraw(); }); fs.style.flex = "1";
+    const fs = sel(fotoMap, s.foto ?? "", v => { s.foto = v === "" ? null : +v; if (s.foto == null) s.fotos = []; else { s.fotos = (s.fotos || []).slice(); s.fotos[0] = s.foto; } s.recorte = null; renderResult(); }); fs.style.flex = "1";
     const cs = sel(COMP_N, s.composicion || "completa", v => {
       s.composicion = v;
       // si la composición pide más fotos, coge las siguientes que hayas subido
       const n = COMP_FOTOS[v] || 1, base = s.foto ?? 0;
       if (photos.length) { s.foto = s.foto ?? 0; const f = (s.fotos || []).filter(k => k < photos.length); for (let k = 0; f.length < n && k < photos.length; k++) { const c = (base + k) % photos.length; if (!f.includes(c)) f.push(c); } s.fotos = f.slice(0, Math.max(n, 1)); s.fotos[0] = s.foto; }
-      redraw();
+      renderResult();   // cambian los controles que tienen sentido para esta composición
     }); cs.style.flex = "1 1 100%"; cs.ariaLabel = "Composición";
+    const enMarco = (s.composicion === "marco" || s.composicion === "mini") && s.foto != null;
     const ps = sel(PAL_N, s.paleta, v => { s.paleta = v; redraw(); }); ps.style.flex = "1";
     const ft = document.createElement("label"); ft.className = "hint"; ft.style.cssText = "flex:1 1 100%;display:flex;align-items:center;gap:8px;margin:0";
-    const ftr = document.createElement("input"); ftr.type = "range"; ftr.min = .6; ftr.max = 1.6; ftr.step = .05; ftr.value = s.fotoTam || 1; ftr.style.flex = "1";
+    const ftr = document.createElement("input"); ftr.type = "range"; ftr.min = .6; ftr.max = 2.2; ftr.step = .05; ftr.value = s.fotoTam || 1; ftr.style.flex = "1";
     ftr.oninput = () => { s.fotoTam = +ftr.value; redraw(); };
     ft.append("Tamaño de la foto", ftr); ft.hidden = s.foto == null;
     const rb = document.createElement("button"); rb.className = "btn sec sm"; rb.textContent = s.recorte ? "Recortar ✓" : "Recortar foto"; rb.hidden = s.foto == null;
@@ -1194,7 +1215,10 @@ async function renderResult(){
     const os = document.createElement("input"); os.type = "range"; os.min = 0; os.max = .6; os.step = .05; os.value = s.oscurecer ?? .2; os.ariaLabel = "Oscurecer foto"; os.style.flex = "1";
     os.oninput = () => { s.oscurecer = +os.value; redraw(); };
     const al = sel({ izquierda:"Texto a la izquierda", centro:"Texto centrado" }, s.alinear || "izquierda", v => { s.alinear = v; redraw(); }); al.style.flex = "1 1 100%";
-    enf.append(es, os, al); det.append(enf);
+    es.ariaLabel = "Qué parte de la foto se ve"; al.ariaLabel = "Alineación del texto";
+    if (s.foto != null && !enMarco) enf.append(es, os, al);   // en las capturas con marco no hacen nada
+    else if (s.foto == null) enf.append(al);
+    det.append(enf);
     s.bloques.forEach((bl, j) => {
       const box = document.createElement("div"); box.className = "blk";
       const ta = document.createElement("textarea"); ta.value = bl.texto; ta.ariaLabel = `Texto ${j+1} de la story ${i+1}`;
@@ -1203,7 +1227,7 @@ async function renderResult(){
       const del = document.createElement("button"); del.className = "btn sec sm"; del.textContent = "Quitar"; del.onclick = () => { s.bloques.splice(j,1); renderResult(); };
       const sz = document.createElement("input"); sz.type = "range"; sz.min = .6; sz.max = 1.4; sz.step = .05; sz.value = bl.tam || 1; sz.ariaLabel = "Tamaño"; sz.style.flex = "1 1 100%";
       sz.oninput = () => { bl.tam = +sz.value; redraw(); };
-      r.append(sel(ROL_N, bl.rol, v => { bl.rol = v; redraw(); }), sel(EST_N, bl.estilo, v => { bl.estilo = v; redraw(); }), sel(ZON_N, bl.zona, v => { bl.zona = v; redraw(); }), sz, del);
+      r.append(sel(ROL_N, bl.rol, v => { bl.rol = v; redraw(); }), sel(EST_N, bl.estilo, v => { bl.estilo = v; redraw(); }), (() => { const z = sel(enMarco ? { arriba:"Encima de la foto", abajo:"Debajo de la foto" } : ZON_N, enMarco && bl.zona === "centro" ? "abajo" : bl.zona, v => { bl.zona = v; redraw(); }); z.ariaLabel = "Dónde va"; return z; })(), sz, del);
       box.append(ta, r); det.append(box);
     });
     const add = document.createElement("button"); add.className = "btn sec sm"; add.style.marginTop = "8px"; add.textContent = "Añadir texto";
