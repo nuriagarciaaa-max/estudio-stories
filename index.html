@@ -400,9 +400,9 @@ function wrapLines(ctx, text, maxW){
 const COMP_N = { completa:"Foto entera", marco:"Foto con marco", mini:"Foto pequeña + texto", dos:"2 fotos", tres:"3 fotos", "antes-despues":"Antes y después" };
 const COMP_FOTOS = { completa:1, marco:1, mini:1, dos:2, tres:3, "antes-despues":2 };
 function mediaOf(m){ if (m && m.tagName === "VIDEO" && m.readyState < 2) return m.poster0 || null; return m || null; }
-function cover(ctx, img, x, y, w, h, enf, osc, caras){
+function cover(ctx, img, x, y, w, h, enf, osc, caras, zoom){
   const iw = img.videoWidth || img.naturalWidth || img.width, ih = img.videoHeight || img.naturalHeight || img.height;
-  const r = Math.max(w/iw, h/ih), dw = iw*r, dh = ih*r;
+  const r = Math.max(w/iw, h/ih) * Math.max(1, zoom || 1), dw = iw*r, dh = ih*r;
   const dy = enf === "arriba" ? y : enf === "abajo" ? y + h - dh : y + (h - dh)/2;
   // las caras de la foto, pasadas a coordenadas de la story (para que el texto no las tape)
   if (caras && img.caras) for (const c of img.caras) {
@@ -460,7 +460,7 @@ function drawStory(cv, s, brand, photos){
   let R = { arriba:[TOP + 70, H/2], centro:[0, H], abajo:[H/2, H - BOT - 30] }, sobreFoto = comp !== "nada" && comp !== "marco" && comp !== "mini", centroLibre = false;
   const caras = [];
   const g = 12;
-  if (comp === "completa") { cover(ctx, foto(0), 0, 0, W, H, enf, osc, caras); centroLibre = true; }
+  if (comp === "completa") { cover(ctx, foto(0), 0, 0, W, H, enf, osc, caras, s.fotoTam); centroLibre = true; }
   else if (comp === "dos") {
     cover(ctx, foto(0), 0, 0, W, H/2 - g/2, enf, osc, caras); cover(ctx, foto(1), 0, H/2 + g/2, W, H/2 - g/2, enf, osc, caras);
     R = { arriba:[TOP + 40, H/2], centro:[0, H], abajo:[H/2, H - BOT - 30] };
@@ -528,17 +528,21 @@ function drawStory(cv, s, brand, photos){
     const mA = medir(zonas.arriba), mB = medir(zonas.abajo), hA = alto(mA), hB = alto(mB), sep = 46;
     const img = foto(0), iw = img.videoWidth || img.naturalWidth || img.width, ih = img.videoHeight || img.naturalHeight || img.height;
     const libre = (H - BOT - 10) - (TOP + 10) - hA - hB - (hA ? sep : 0) - (hB ? sep : 0);
-    let w = comp === "mini" ? 600 : 820, h = w * ih / iw;
-    if (h > libre) { h = Math.max(320, libre); w = h * iw / ih; }
+    // «Tamaño de la foto»: más grande puede ocupar también los márgenes de arriba y abajo
+    const tam = s.fotoTam || 1, extra = Math.max(0, Math.min(1, (tam - 1) / .5)) * (TOP + BOT - 100);
+    let w = Math.min(W - 40, (comp === "mini" ? 600 : 820) * tam), h = w * ih / iw;
+    const tope = libre + extra;
+    if (h > tope) { h = Math.max(320, tope); w = h * iw / ih; }
     const total = hA + (hA ? sep : 0) + h + (hB ? sep : 0) + hB;
-    let y = TOP + 10 + Math.max(0, ((H - BOT - 10) - (TOP + 10) - total) / 2);
+    const zona = (H - BOT - 10) - (TOP + 10);
+    let y = total <= zona ? TOP + 10 + (zona - total) / 2 : Math.max(40, (H - total) / 2);
     if (mA.length) { pintar(mA, y); y += hA + sep; }
     ctx.save(); ctx.shadowColor = "rgba(0,0,0,.18)"; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10;
     ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.roundRect((W - w)/2, y, w, h, 14); ctx.fill(); ctx.restore();
     ctx.save(); ctx.beginPath(); ctx.roundRect((W - w)/2, y, w, h, 14); ctx.clip(); cover(ctx, img, (W - w)/2, y, w, h, enf, 0); ctx.restore();
     y += h + sep;
     if (mB.length) pintar(mB, y);
-    if (total > (H - BOT - 10) - (TOP + 10) + 20) warn = true;
+    if (total > zona + 20 && tam <= 1) warn = true;
     return warn;
   }
   // NUNCA encima de una cara: si el texto la pisa, se busca el hueco libre más cercano (arriba/abajo, o al otro lado)
@@ -878,7 +882,7 @@ function clean(r){
     foto: Number.isInteger(s.foto) && s.foto >= 0 && s.foto < photos.length ? s.foto : null,
     fotos: (Array.isArray(s.fotos) ? s.fotos : []).filter(k => Number.isInteger(k) && k >= 0 && k < photos.length).slice(0, 3),
     composicion: COMP_N[s.composicion] ? s.composicion : "completa",
-    alinear: s.alinear === "centro" ? "centro" : "izquierda",
+    alinear: s.alinear === "centro" ? "centro" : "izquierda", fotoTam: 1,
     paleta: okP.includes(s.paleta) ? s.paleta : "marca",
     oscurecer: typeof s.oscurecer === "number" ? s.oscurecer : .2,
     enfoque: ["arriba","centro","abajo"].includes(s.enfoque) ? s.enfoque : "centro",
@@ -1078,7 +1082,7 @@ async function renderResult(){
     const row = document.createElement("div"); row.className = "row";
     { const d = document.createElement("button"); d.className = "btn sm"; d.textContent = "Guardar"; d.onclick = () => save(cv, i, d); row.append(d); }
     const fotoMap = { "": "Fondo de color" }; photos.forEach((m, k) => fotoMap[k] = (m.tagName === "VIDEO" ? "Vídeo " : "Foto ") + (k+1));
-    const fs = sel(fotoMap, s.foto ?? "", v => { s.foto = v === "" ? null : +v; if (s.foto == null) s.fotos = []; else { s.fotos = (s.fotos || []).slice(); s.fotos[0] = s.foto; } redraw(); }); fs.style.flex = "1";
+    const fs = sel(fotoMap, s.foto ?? "", v => { s.foto = v === "" ? null : +v; if (s.foto == null) s.fotos = []; else { s.fotos = (s.fotos || []).slice(); s.fotos[0] = s.foto; } ft.hidden = s.foto == null; redraw(); }); fs.style.flex = "1";
     const cs = sel(COMP_N, s.composicion || "completa", v => {
       s.composicion = v;
       // si la composición pide más fotos, coge las siguientes que hayas subido
@@ -1087,7 +1091,11 @@ async function renderResult(){
       redraw();
     }); cs.style.flex = "1 1 100%"; cs.ariaLabel = "Composición";
     const ps = sel(PAL_N, s.paleta, v => { s.paleta = v; redraw(); }); ps.style.flex = "1";
-    row.append(fs, ps, cs);
+    const ft = document.createElement("label"); ft.className = "hint"; ft.style.cssText = "flex:1 1 100%;display:flex;align-items:center;gap:8px;margin:0";
+    const ftr = document.createElement("input"); ftr.type = "range"; ftr.min = .6; ftr.max = 1.6; ftr.step = .05; ftr.value = s.fotoTam || 1; ftr.style.flex = "1";
+    ftr.oninput = () => { s.fotoTam = +ftr.value; redraw(); };
+    ft.append("Tamaño de la foto", ftr); ft.hidden = s.foto == null;
+    row.append(fs, ps, cs, ft);
     const det = document.createElement("details"), sum = document.createElement("summary");
     sum.textContent = "Cambiar textos y colocación"; det.append(sum);
     const enf = document.createElement("div"); enf.className = "row";
