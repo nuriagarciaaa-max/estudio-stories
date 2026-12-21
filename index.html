@@ -396,38 +396,129 @@ function wrapLines(ctx, text, maxW){
   return out;
 }
 
+// Composiciones de foto
+const COMP_N = { completa:"Foto entera", marco:"Foto con marco", mini:"Foto pequeña + texto", dos:"2 fotos", tres:"3 fotos", "antes-despues":"Antes y después" };
+const COMP_FOTOS = { completa:1, marco:1, mini:1, dos:2, tres:3, "antes-despues":2 };
+function mediaOf(m){ if (m && m.tagName === "VIDEO" && m.readyState < 2) return m.poster0 || null; return m || null; }
+function cover(ctx, img, x, y, w, h, enf, osc){
+  const iw = img.videoWidth || img.naturalWidth || img.width, ih = img.videoHeight || img.naturalHeight || img.height;
+  const r = Math.max(w/iw, h/ih), dw = iw*r, dh = ih*r;
+  const dy = enf === "arriba" ? y : enf === "abajo" ? y + h - dh : y + (h - dh)/2;
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  ctx.drawImage(img, x + (w - dw)/2, dy, dw, dh);
+  if (osc) { ctx.fillStyle = `rgba(0,0,0,${osc})`; ctx.fillRect(x, y, w, h); }
+  ctx.restore();
+}
+// foto con marco blanco, un poco girada, como una polaroid
+function framed(ctx, img, x, y, w, h, rot, enf){
+  ctx.save(); ctx.translate(x + w/2, y + h/2); ctx.rotate(rot);
+  ctx.shadowColor = "rgba(0,0,0,.28)"; ctx.shadowBlur = 40; ctx.shadowOffsetY = 14;
+  ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.roundRect(-w/2 - 20, -h/2 - 20, w + 40, h + 40, 6); ctx.fill();
+  ctx.restore(); ctx.save(); ctx.translate(x + w/2, y + h/2); ctx.rotate(rot);
+  cover(ctx, img, -w/2, -h/2, w, h, enf, 0); ctx.restore();
+}
+// Qué franja de la foto (arriba/centro/abajo) tiene menos detalle: ahí molesta menos el texto
+const calmCache = new WeakMap();
+function franjas(img){
+  if (calmCache.has(img)) return calmCache.get(img);
+  let out = null;
+  try {
+    const c = document.createElement("canvas"); c.width = 54; c.height = 96; const x = c.getContext("2d", { willReadFrequently:true });
+    const iw = img.videoWidth || img.naturalWidth || img.width, ih = img.videoHeight || img.naturalHeight || img.height;
+    const r = Math.max(54/iw, 96/ih); x.drawImage(img, (54 - iw*r)/2, (96 - ih*r)/2, iw*r, ih*r);
+    const d = x.getImageData(0, 0, 54, 96).data, e = [0,0,0];
+    const L = i => .3*d[i] + .59*d[i+1] + .11*d[i+2];
+    for (let yy = 1; yy < 95; yy++) for (let xx = 1; xx < 53; xx++) {
+      const i = (yy*54 + xx)*4;
+      e[Math.min(2, Math.floor(yy/32))] += Math.abs(L(i) - L(i+4)) + Math.abs(L(i) - L(i + 54*4));
+    }
+    out = { arriba:e[0], centro:e[1], abajo:e[2] };
+  } catch {}
+  if (img.tagName !== "VIDEO") calmCache.set(img, out);
+  return out;
+}
+
 // Pinta una story (mismas reglas que el motor del editor de Núria)
 function drawStory(cv, s, brand, photos){
   const ctx = cv.getContext("2d"), pals = palettes(brand.colores), pal = pals[s.paleta] || pals.marca;
   ctx.clearRect(0,0,W,H);
-  let img = s.foto != null ? photos[s.foto] : null;
-  if (img && img.tagName === "VIDEO" && img.readyState < 2) img = img.poster0 || null;
-  if (img) {
-    const iw = img.videoWidth || img.naturalWidth || img.width, ih = img.videoHeight || img.naturalHeight || img.height;
-    const r = Math.max(W/iw, H/ih), w = iw*r, h = ih*r;
-    const y = s.enfoque === "arriba" ? 0 : s.enfoque === "abajo" ? H-h : (H-h)/2;
-    ctx.drawImage(img, (W-w)/2, y, w, h);
-    const o = Math.max(0, Math.min(.7, s.oscurecer ?? .2));
-    if (o) { ctx.fillStyle = `rgba(0,0,0,${o})`; ctx.fillRect(0,0,W,H); }
-  } else { ctx.fillStyle = pal.fondo; ctx.fillRect(0,0,W,H); }
+  const lista = (Array.isArray(s.fotos) && s.fotos.length ? s.fotos : (s.foto != null ? [s.foto] : [])).map(k => mediaOf(photos[k])).filter(Boolean);
+  let comp = COMP_N[s.composicion] ? s.composicion : "completa";
+  if (!lista.length) comp = "nada";
+  const foto = i => lista[i % lista.length];
+  const osc = Math.max(0, Math.min(.7, s.oscurecer ?? .2)), enf = s.enfoque || "centro";
+  ctx.fillStyle = pal.fondo; ctx.fillRect(0,0,W,H);
+  // zonas de texto de cada composición: [desde, hasta] y si el texto va sobre foto
+  let R = { arriba:[TOP + 70, H/2], centro:[0, H], abajo:[H/2, H - BOT - 30] }, sobreFoto = comp !== "nada", centroLibre = false;
+  const g = 12;
+  if (comp === "completa") { cover(ctx, foto(0), 0, 0, W, H, enf, osc); centroLibre = true; }
+  else if (comp === "marco") {
+    framed(ctx, foto(0), 130, 470, 820, 940, -0.026, enf); sobreFoto = false;
+    R = { arriba:[TOP + 20, 520], centro:[1380, H - BOT], abajo:[1380, H - BOT - 10] };
+  } else if (comp === "mini") {
+    framed(ctx, foto(0), 300, 290, 480, 560, 0.04, enf); sobreFoto = false;
+    R = { arriba:[930, H - BOT], centro:[930, H - BOT], abajo:[930, H - BOT] };
+  } else if (comp === "dos") {
+    cover(ctx, foto(0), 0, 0, W, H/2 - g/2, enf, osc); cover(ctx, foto(1), 0, H/2 + g/2, W, H/2 - g/2, enf, osc);
+    R = { arriba:[TOP + 40, H/2], centro:[0, H], abajo:[H/2, H - BOT - 30] };
+  } else if (comp === "tres") {
+    const t = Math.round(H*.55);
+    cover(ctx, foto(0), 0, 0, W, t - g/2, enf, osc);
+    cover(ctx, foto(1), 0, t + g/2, W/2 - g/2, H - t - g/2, enf, osc); cover(ctx, foto(2), W/2 + g/2, t + g/2, W/2 - g/2, H - t - g/2, enf, osc);
+    R = { arriba:[TOP + 40, t], centro:[t - 200, t + 200], abajo:[t, H - BOT - 30] };
+  } else if (comp === "antes-despues") {
+    cover(ctx, foto(0), 0, 0, W/2 - g/2, H, enf, osc); cover(ctx, foto(1), W/2 + g/2, 0, W/2 - g/2, H, enf, osc);
+    const f = fontFor(brand, "cuerpo", .95); ctx.font = f.css; ctx.textBaseline = "top";
+    [["Antes", W/4], ["Después", 3*W/4]].forEach(([t, cx]) => {
+      const w = ctx.measureText(t).width + 44;
+      ctx.fillStyle = pal.sobre === "#FFFFFF" ? pal.caja : pal.sobre; ctx.beginPath(); ctx.roundRect(cx - w/2, TOP + 10, w, f.size + 26, 8); ctx.fill();
+      ctx.fillStyle = pal.sobre === "#FFFFFF" ? "#FFFFFF" : pal.caja; ctx.fillText(t, cx - w/2 + 22, TOP + 23);
+    });
+    R = { arriba:[TOP + 130, H/2], centro:[H/2, H - BOT - 30], abajo:[H/2, H - BOT - 30] };
+  }
 
   const zonas = { arriba:[], centro:[], abajo:[] };
   for (const b of s.bloques || []) (zonas[b.zona] || zonas.centro).push(b);
-  const gap = 34; let warn = false;
+  // sobre foto, si todo va al centro, el primer texto sube y el resto baja: el centro queda para lo que se enseña
+  if (comp !== "nada" && zonas.centro.length >= 2) {
+    if (!zonas.arriba.length) zonas.arriba = [zonas.centro.shift()];
+    if (!zonas.abajo.length) { zonas.abajo = zonas.centro; zonas.centro = []; }
+  }
+  if (comp === "mini") { zonas.arriba = [...zonas.arriba, ...zonas.centro, ...zonas.abajo]; zonas.centro = []; zonas.abajo = []; }
+  if (comp === "marco" || comp === "antes-despues") { zonas.abajo = [...zonas.centro, ...zonas.abajo]; zonas.centro = []; }
+  // foto entera: el centro suele ser lo que se explica (cara, producto, pantalla); el texto se va a la franja más tranquila
+  if (centroLibre && zonas.centro.length && (zonas.arriba.length + zonas.abajo.length < 3)) {
+    const fr = franjas(foto(0));
+    if (fr && fr.centro > Math.min(fr.arriba, fr.abajo) * 1.15) {
+      const a = fr.arriba <= fr.abajo ? "arriba" : "abajo";
+      zonas[a] = a === "arriba" ? [...zonas.arriba, ...zonas.centro] : [...zonas.centro, ...zonas.abajo]; zonas.centro = [];
+    }
+  }
+  const gap = 30; let warn = false;
   for (const [z, bl] of Object.entries(zonas)) {
     if (!bl.length) continue;
+    let cajas = 0;
     const m = bl.map(b => {
-      const f = fontFor(brand, b.rol, (b.tam || 1) * (img ? 1 : 1.2)); ctx.font = f.css;
-      const box = (b.estilo || "caja") !== "libre";
-      const lines = wrapLines(ctx, b.texto || "", box && b.rol !== "titulo" && b.rol !== "destacado" ? Math.round(W*.6) : W - 2*SIDE);
+      // una sola caja por zona: las demás van sin fondo, así no se amontonan carteles
+      let est = b.estilo || "caja";
+      if (est !== "libre" && ++cajas > 1) est = "libre";
+      const box = est !== "libre";
+      const wrapW = box && b.rol !== "titulo" && b.rol !== "destacado" ? Math.round(W*.6) : W - 2*SIDE;
+      let k = (b.tam || 1) * (sobreFoto ? 1 : 1.12), f, lines;
+      // un título largo baja de tamaño hasta caber en 3 líneas
+      for (let t = 0; t < 3; t++) {
+        f = fontFor(brand, b.rol, k); ctx.font = f.css; lines = wrapLines(ctx, b.texto || "", wrapW);
+        if (lines.length <= (b.rol === "titulo" || b.rol === "destacado" ? (sobreFoto ? 3 : 4) : 7) || (b.tam && b.tam !== 1)) break;
+        k *= .92;
+      }
       const lh = f.size * f.lh;
-      return { b, f, lines, lh, h: lh*lines.length + (box ? 40 : 0) };
+      return { b: { ...b, estilo: est }, f, lines, lh, h: lh*lines.length + (box ? 40 : 0) };
     });
     const total = m.reduce((a,x) => a + x.h, 0) + gap*(m.length-1);
-    let y = z === "arriba" ? TOP + 70 : z === "abajo" ? H - BOT - 30 - total : (H - total)/2;
-    if (y < TOP || y + total > H - BOT + 10) warn = true;
-    // sobre fondo liso, la caja no puede ser del mismo color que el fondo
-    for (const x of m) { paintBlock(ctx, x, y + 8, pal, img ? null : pal.fondo); y += x.h + gap; }
+    const [a, bb] = R[z];
+    let y = z === "arriba" ? a : z === "abajo" ? bb - total : a + (bb - a - total)/2;
+    if (y < TOP - 10 || y + total > H - BOT + 10) warn = true;
+    for (const x of m) { paintBlock(ctx, x, y + 8, pal, sobreFoto ? null : pal.fondo); y += x.h + gap; }
   }
   return warn;
 }
@@ -450,6 +541,7 @@ function paintBlock(ctx, {b, f, lines, lh}, y, pal, plain){
     if (!l) return;
     const w = ctx.measureText(l).width, x = (W - w)/2, ly = y + i*lh;
     if (bg) { ctx.fillStyle = fg; ctx.fillText(l, x, ly + (lh - f.size)/2); }
+    else if (plain) { ctx.fillStyle = fg; ctx.fillText(l, x, ly + (lh - f.size)/2); }
     else { ctx.save(); ctx.shadowColor = "rgba(0,0,0,.75)"; ctx.shadowBlur = 14; ctx.shadowOffsetY = 4; ctx.fillStyle = fg; ctx.fillText(l, x, ly + (lh - f.size)/2); ctx.restore(); }
   });
 }
@@ -641,7 +733,7 @@ function renderThumbs(){
     const fig = document.createElement("figure"), im = document.createElement("img"), cap = document.createElement("figcaption"), x = document.createElement("button");
     im.src = img.thumb || img.src; im.alt = (img.tagName === "VIDEO" ? "Vídeo " : "Foto ") + (i+1); cap.textContent = i+1; x.textContent = "×"; x.ariaLabel = "Quitar " + im.alt.toLowerCase();
     if (img.tagName === "VIDEO") { const t = document.createElement("span"); t.className = "vid"; t.textContent = "▶ " + Math.round(Math.min(60, img.duration || 0)) + " s"; fig.append(t); }
-    x.onclick = () => { if (img.tagName === "VIDEO") img.pause(); photos.splice(i,1); photoBlobs.splice(i,1); if (seq) seq.stories.forEach(s => { if (s.foto === i) s.foto = null; else if (s.foto > i) s.foto--; }); renderThumbs(); rerenderAll(); };
+    x.onclick = () => { if (img.tagName === "VIDEO") img.pause(); photos.splice(i,1); photoBlobs.splice(i,1); if (seq) seq.stories.forEach(s => { if (s.foto === i) s.foto = null; else if (s.foto > i) s.foto--; s.fotos = (s.fotos || []).filter(k => k !== i).map(k => k > i ? k - 1 : k); if (s.foto == null && s.fotos.length) s.foto = s.fotos[0]; }); renderThumbs(); rerenderAll(); };
     fig.append(im, cap, x); t.append(fig);
   });
 }
@@ -710,6 +802,8 @@ function clean(r){
   const okR = Object.keys(ROLES), okE = Object.keys(EST_N), okZ = Object.keys(ZON_N), okP = Object.keys(PAL_N);
   const st = (Array.isArray(r?.stories) ? r.stories : []).slice(0, 10).map(s => ({
     foto: Number.isInteger(s.foto) && s.foto >= 0 && s.foto < photos.length ? s.foto : null,
+    fotos: (Array.isArray(s.fotos) ? s.fotos : []).filter(k => Number.isInteger(k) && k >= 0 && k < photos.length).slice(0, 3),
+    composicion: COMP_N[s.composicion] ? s.composicion : "completa",
     paleta: okP.includes(s.paleta) ? s.paleta : "marca",
     oscurecer: typeof s.oscurecer === "number" ? s.oscurecer : .2,
     enfoque: ["arriba","centro","abajo"].includes(s.enfoque) ? s.enfoque : "centro",
@@ -718,6 +812,7 @@ function clean(r){
       texto: String(b.texto || ""), rol: okR.includes(b.rol) ? b.rol : "cuerpo",
       estilo: okE.includes(b.estilo) ? b.estilo : "libre", zona: okZ.includes(b.zona) ? b.zona : "centro", tam: 1 }))
   }));
+  st.forEach(x => { if (x.fotos.length) x.foto = x.fotos[0]; else if (x.foto != null) x.fotos = [x.foto]; if (x.foto == null) x.composicion = "completa"; });
   return st.length ? { stories: st, consejo: typeof r?.consejo === "string" ? r.consejo : "" } : null;
 }
 const b64 = blob => new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(",")[1]); fr.readAsDataURL(blob); });
@@ -908,9 +1003,16 @@ async function renderResult(){
     const row = document.createElement("div"); row.className = "row";
     { const d = document.createElement("button"); d.className = "btn sm"; d.textContent = "Guardar"; d.onclick = () => save(cv, i, d); row.append(d); }
     const fotoMap = { "": "Fondo de color" }; photos.forEach((m, k) => fotoMap[k] = (m.tagName === "VIDEO" ? "Vídeo " : "Foto ") + (k+1));
-    const fs = sel(fotoMap, s.foto ?? "", v => { s.foto = v === "" ? null : +v; redraw(); }); fs.style.flex = "1";
+    const fs = sel(fotoMap, s.foto ?? "", v => { s.foto = v === "" ? null : +v; if (s.foto == null) s.fotos = []; else { s.fotos = (s.fotos || []).slice(); s.fotos[0] = s.foto; } redraw(); }); fs.style.flex = "1";
+    const cs = sel(COMP_N, s.composicion || "completa", v => {
+      s.composicion = v;
+      // si la composición pide más fotos, coge las siguientes que hayas subido
+      const n = COMP_FOTOS[v] || 1, base = s.foto ?? 0;
+      if (photos.length) { s.foto = s.foto ?? 0; const f = (s.fotos || []).filter(k => k < photos.length); for (let k = 0; f.length < n && k < photos.length; k++) { const c = (base + k) % photos.length; if (!f.includes(c)) f.push(c); } s.fotos = f.slice(0, Math.max(n, 1)); s.fotos[0] = s.foto; }
+      redraw();
+    }); cs.style.flex = "1 1 100%"; cs.ariaLabel = "Composición";
     const ps = sel(PAL_N, s.paleta, v => { s.paleta = v; redraw(); }); ps.style.flex = "1";
-    row.append(fs, ps);
+    row.append(fs, ps, cs);
     const det = document.createElement("details"), sum = document.createElement("summary");
     sum.textContent = "Cambiar textos y colocación"; det.append(sum);
     const enf = document.createElement("div"); enf.className = "row";
