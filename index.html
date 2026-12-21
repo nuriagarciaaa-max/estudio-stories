@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Estudio de stories · Conecta Branding</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Fraunces:ital,opsz,wght@0,9,500;0,9,700;1,9,500;1,9,700&family=Bodoni+Moda:ital,wght@1,500;1,700&family=Poiret+One&family=Coiny&family=Cormorant:ital,wght@0,500;0,700;1,500;1,700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Fjalla+One&family=Gabarito:wght@500;700;800&family=Gravitas+One&family=Instrument+Sans:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:ital,wght@0,400;0,700;1,400&family=Lexend:wght@400;600&family=Marck+Script&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=Playfair+Display:ital,wght@1,500;1,600&family=Quicksand:wght@500;600;700&family=Racing+Sans+One&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8f6,#1a1012);--card:light-dark(#fff,#241619);--ink:light-dark(#1d1416,#f8e9ec);--muted:light-dark(#6f5b60,#c8aab2);--line:light-dark(#f0d9dd,#3d262d);--acc:#9b1c31;--rosa:#f7d6dc;--on:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-weight:600;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,5.5vw,44px)}h2{font-size:28px}h3{font-size:20px}
+header.top{background:var(--acc);color:#fff;padding:18px 20px}
+header.top .in{max-width:1240px;margin:0 auto;display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.brandmark{font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;opacity:.85;margin-bottom:4px}
+.pie{text-align:center;color:var(--muted);font-size:14px;padding:24px 16px 40px;border-top:1px solid var(--line)}.pie .brandmark{display:block;color:var(--acc);opacity:1}.pie a{color:var(--acc)}
+header.top p{margin:2px 0 0;color:#ffe3e9;font-size:15px}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap}
+nav.tabs button{background:transparent;color:#fff;border:1px solid #ffffff66;border-radius:999px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;min-height:44px}
+nav.tabs button[aria-pressed=true]{background:#fff;color:var(--acc)}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 60px}
+.grid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.step{font-weight:700;color:var(--acc);margin-bottom:8px}
+:root[data-theme=dark] .step{color:var(--rosa)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .step{color:var(--rosa)}}
+label{display:block;font-weight:600;font-size:15px;margin:12px 0 6px}
+label small{font-weight:400;color:var(--muted)}
+input[type=text],textarea,select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--rosa);outline-offset:2px}
+.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 18px;min-height:44px;cursor:pointer;background:var(--acc);color:#fff}
+.btn.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:8px 12px;min-height:40px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:wait}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:9px 14px;font:inherit;font-size:15px;cursor:pointer;min-height:44px}
+.chip[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.hint{color:var(--muted);font-size:14px;margin-top:6px}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:18px;text-align:center;color:var(--muted);cursor:pointer}
+.gal{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.gal figure{margin:0;position:relative}.gal button.pick{padding:0;border:2px solid transparent;border-radius:10px;background:none;cursor:pointer}.gal button.pick[aria-pressed=true]{border-color:var(--acc)}.gal img{width:72px;height:96px;object-fit:cover;border-radius:8px;display:block}.gal .x{position:absolute;top:-6px;right:-6px;width:26px;height:26px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.thumbs figure{margin:0;position:relative}
+.thumbs img{width:64px;height:110px;object-fit:cover;border-radius:8px;display:block}
+.thumbs figcaption{position:absolute;left:4px;top:4px;background:#000a;color:#fff;font-size:12px;border-radius:6px;padding:0 6px}
+.thumbs button{position:absolute;right:2px;top:2px;border:0;background:#000a;color:#fff;border-radius:50%;width:24px;height:24px;cursor:pointer}
+.strip{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.story{flex:0 0 min(300px,82vw);scroll-snap-align:start;min-width:0}
+.story canvas{width:100%;aspect-ratio:9/16;border-radius:14px;display:block;background:#ddd;box-shadow:0 8px 28px #0003}
+.story .ed{margin-top:10px}
+.story details{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:8px;background:var(--card)}
+.story summary{cursor:pointer;font-weight:600;min-height:32px}
+.blk{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+.blk .row select{flex:1 1 30%}
+.blk textarea{min-height:60px}
+.empty{text-align:center;padding:40px 16px;color:var(--muted)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:24px;align-items:center}
+@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}.hero canvas{max-width:200px}}
+.hero canvas{width:100%;aspect-ratio:9/16;border-radius:14px;box-shadow:0 8px 28px #0003}
+.code{font:700 34px/1 "Courier Prime",monospace;letter-spacing:.08em;background:var(--bg);border:1px dashed var(--acc);border-radius:12px;padding:14px 18px;display:inline-block;margin:10px 0}
+.clist{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.cl{display:grid;grid-template-columns:90px minmax(0,1fr);gap:12px;align-items:center;cursor:pointer;text-align:left;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+.cl canvas{width:90px;aspect-ratio:9/16;border-radius:8px}
+.cl b{display:block;font-size:17px}
+.sw{display:flex;gap:4px;margin-top:6px}.sw i{width:18px;height:18px;border-radius:50%;border:1px solid #0002}
+.colors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.colors label{margin:0;font-size:13px;font-weight:600}
+.colors input{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;padding:2px;background:var(--bg)}
+.msg{padding:10px 14px;border-radius:10px;background:light-dark(#fde8ec,#3a2026);margin:10px 0;font-size:15px}
+.ai-note{font-size:14px;color:var(--muted);margin:6px 0 12px}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid #fff6;border-top-color:#fff;border-radius:50%;animation:s 1s linear infinite;vertical-align:-3px;margin-right:6px}
+@keyframes s{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+.week{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px}
+.day{flex:0 0 min(290px,82vw);scroll-snap-align:start;border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg);display:flex;flex-direction:column;gap:6px}
+.day.hoy{border:2px solid var(--acc)}
+.day .dtop{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:13px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.day h4{margin:0;font-size:17px;line-height:1.25}
+.day p{margin:0;font-size:15px}
+.day .meta{font-size:14px;color:var(--muted)}
+.day .meta b{color:var(--ink);font-weight:600}
+.day.hecho{opacity:.6}
+.day .acts{margin-top:auto;padding-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.day label.chk{margin:0;font-weight:500;font-size:14px;display:flex;gap:6px;align-items:center}
+.stk{font-size:14px;margin:8px 0 0;padding:8px 10px;border-radius:10px;border:1px dashed var(--acc)}
+.thumbs .vid{position:absolute;left:4px;bottom:4px;background:#000a;color:#fff;font-size:11px;border-radius:6px;padding:0 5px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div><div class="brandmark">Conecta Branding</div><h1 id="appTitle">Estudio de stories</h1><p id="appSub">Tus stories con tu marca, en un minuto.</p></div>
+  <div class="row"><nav class="tabs" id="tabs" hidden>
+    <button data-v="crear" aria-pressed="true">Crear stories</button>
+    <button data-v="clientas" aria-pressed="false">Clientas</button>
+  </nav><button class="btn sec sm" id="myPass" hidden style="color:#fff;border-color:#ffffff66">Mi contraseña</button><button class="btn sec sm" id="logout" hidden style="color:#fff;border-color:#ffffff66">Salir</button></div>
+</div></header>
+
+<main>
+  <div id="loading" class="empty">Cargando…</div>
+
+  <!-- Entrar -->
+  <section id="vLogin" hidden>
+    <div class="card hero" style="max-width:860px;margin:20px auto">
+      <form id="loginForm">
+        <div class="brandmark" style="color:var(--acc)">Conecta Branding · Portal de clientas</div>
+        <h2 id="lTitle">Entra en tu estudio</h2>
+        <p id="lIntro" class="hint" style="font-size:16px">Con el email y la contraseña que te ha dado Núria.</p>
+        <label for="lEmail">Email</label>
+        <input type="text" id="lEmail" inputmode="email" autocomplete="username" required>
+        <label for="lPass">Contraseña</label>
+        <input type="password" id="lPass" autocomplete="current-password" required style="width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)">
+        <div class="row" style="margin-top:16px"><button class="btn" id="lGo" type="submit">Entrar</button><button class="btn sec" id="lForgot" type="button">He olvidado la contraseña</button></div>
+        <div id="lMsg"></div>
+      </form>
+      <canvas id="loginPreview" width="1080" height="1920"></canvas>
+    </div>
+  </section>
+
+  <!-- Nueva contraseña -->
+  <section id="vNueva" hidden>
+    <form class="card" id="nuevaForm" style="max-width:520px;margin:20px auto">
+      <h2>Pon tu contraseña</h2>
+      <p class="hint" style="font-size:16px">Mínimo 8 caracteres. Con ella entrarás a partir de ahora.</p>
+      <label for="nPass">Nueva contraseña</label>
+      <input type="password" id="nPass" autocomplete="new-password" style="width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)">
+      <div class="row" style="margin-top:16px"><button class="btn" type="submit">Guardar y entrar</button></div>
+      <div id="nMsg"></div>
+    </form>
+  </section>
+
+  <!-- Generador -->
+  <section id="vCrear" hidden>
+    <div class="card" id="planCard">
+      <div class="row" style="justify-content:space-between">
+        <h3 id="planTitle">Tu semana de stories</h3>
+        <div class="row"><select id="planWeek" style="width:auto"><option value="0">Esta semana</option><option value="1">La semana que viene</option></select></div>
+      </div>
+      <p class="hint" id="planIntro">Un plan de lunes a domingo pensado para tu negocio: qué contar cada día, qué grabar y qué sticker poner. Toca un día y se convierte en stories.</p>
+      <details id="planFocoBox"><summary style="cursor:pointer;font-weight:600;min-height:32px">¿Algo que quieras empujar esta semana? <small class="hint">opcional</small></summary>
+        <textarea id="planFoco" placeholder="Ej.: quiero vender los vales regalo antes del 23 / el jueves cerramos / llega el nuevo protector solar"></textarea>
+      </details>
+      <div class="row" style="margin-top:10px"><button class="btn" id="planGo" type="button">Planificar mi semana</button></div>
+      <div id="planMsg"></div>
+      <p class="hint" id="planResumen" hidden></p>
+      <div class="week" id="week"></div>
+    </div>
+    <div class="grid">
+      <div>
+        <div class="card" id="brandPick" hidden>
+          <div class="step">Marca</div>
+          <select id="brandSel"></select>
+          <p class="hint">Como administradora puedes crear stories para cualquier clienta.</p>
+        </div>
+        <div class="card">
+          <div class="step">1. Tus fotos y vídeos</div>
+          <div class="drop" id="drop" tabindex="0" role="button">Toca para elegir fotos o vídeos<br><span class="hint">hasta 6, o arrástralos aquí. Sin fotos, se hacen con fondo de color.</span></div>
+          <input type="file" id="file" accept="image/*,video/*" multiple hidden>
+          <div id="grabarHint"></div>
+          <div class="thumbs" id="thumbs"></div>
+          <div id="galBox" hidden style="margin-top:14px">
+            <div class="step" id="galTitle" style="margin-bottom:4px">Fotos de tu sesión con Núria</div>
+            <p class="hint" style="margin-top:0">Toca las que quieras usar.</p>
+            <div class="gal" id="galPick"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="step">2. ¿Qué quieres contar?</div>
+          <div class="row" style="margin-bottom:8px"><button class="btn sec sm" id="ideasBtn" type="button">No sé qué subir: dame ideas</button></div>
+          <div class="options" id="ideas" style="display:grid;gap:8px;margin-bottom:10px"></div>
+          <textarea id="idea" placeholder="Ej.: Esta semana hemos recibido el nuevo sérum de vitamina C. Quiero que la gente sepa para quién es y que pueden pasar a probarlo."></textarea>
+          <label>Objetivo</label>
+          <div class="chips" id="goals"></div>
+          <label>¿Cuántas stories?</label>
+          <div class="chips" id="counts"></div>
+          <div class="row" style="margin-top:14px">
+            <button class="btn" id="go">Crear mis stories</button>
+          </div>
+          <div id="iaAviso" hidden class="msg"></div>
+          <p class="ai-note" id="aiNote">La IA mira tus fotos para no taparte la cara y escribe con tu forma de hablar.</p>
+          <div id="genMsg"></div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="row" style="justify-content:space-between">
+            <h3>Tus stories</h3>
+            <button class="btn sm" id="dlAll" hidden>Guardar todas</button>
+          </div>
+          <div id="result">
+            <div id="resEmpty"><p class="hint" style="margin-top:0">Así quedan. Cuando le des a «Crear mis stories», aquí tendrás las tuyas, listas para retocar y descargar.</p><div class="strip" id="demoStrip"></div></div>
+            <div class="strip" id="strip"></div>
+          </div>
+          <div id="tweak" hidden>
+            <label for="change">¿Quieres cambiar algo? <small>Pídeselo con tus palabras</small></label>
+            <div class="row"><input type="text" id="change" placeholder="Ej.: más corto, más cercano, cambia el final por «Pásate a probarlo»" style="flex:1 1 240px"><button class="btn sec" id="redo">Rehacer</button></div>
+          </div>
+          <div id="progBox" hidden style="border-top:1px solid var(--line);margin-top:16px;padding-top:12px">
+            <h3>Programar en Metricool</h3>
+            <p class="hint">Solo lo ves tú. Se programan como stories de Instagram de esta marca, una por minuto y en orden.</p>
+            <div class="row"><input type="datetime-local" id="progFecha" style="flex:1 1 220px;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"><button class="btn" id="progGo" type="button">Programar</button></div>
+            <div id="progMsg"></div>
+          </div>
+          <p class="hint" id="dlHint"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Admin: clientas -->
+  <section id="vClientas" hidden>
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <h2>Tus clientas</h2>
+      <button class="btn" id="newClient">Añadir clienta</button>
+    </div>
+    <div class="card">
+      <b>Cómo dar acceso a una clienta</b>
+      <ol style="margin:8px 0 0;padding-left:20px">
+        <li>Abre su marca (o crea una nueva) y rellena cómo es.</li>
+        <li>En «Acceso de la clienta» pon su email y una contraseña, y dale a «Crear acceso».</li>
+        <li>Pásale el enlace de esta web con su email y su contraseña. Solo verá su marca.</li>
+      </ol>
+    </div>
+    <div class="clist" id="clist"></div>
+    <div class="empty" id="clEmpty" hidden>Aún no has dado de alta a ninguna clienta.</div>
+  </section>
+
+  <!-- Admin: ficha de marca -->
+  <section id="vFicha" hidden>
+    <div class="grid">
+      <div class="card">
+        <div class="row" style="justify-content:space-between"><h2 id="fTitle">Nueva clienta</h2><button class="btn sec sm" id="fBack">Volver</button></div>
+        <details class="card" style="margin:12px 0 0;padding:12px" id="autoBox">
+          <summary style="cursor:pointer;font-weight:700">Rellenar la ficha con IA</summary>
+          <label for="fFuente">Pega su bio y 3 a 5 textos suyos <small>captions, stories, mensajes…</small></label>
+          <textarea id="fFuente" style="min-height:120px"></textarea>
+          <button class="btn sec sm" id="fAuto" type="button" style="margin-top:8px">Rellenar</button>
+          <div id="fAutoMsg"></div>
+        </details>
+        <label for="fNegocio">Nombre del negocio</label>
+        <input type="text" id="fNegocio" placeholder="Farmàcia Del Pati">
+        <label for="fHandle">Cuenta de Instagram</label>
+        <input type="text" id="fHandle" placeholder="@delpatifarmacia">
+        <label for="fSector">Qué hace y a quién se dirige</label>
+        <textarea id="fSector" placeholder="Farmacia en Valls. Habla a mujeres de más de 40 que buscan consejo de confianza sobre piel y salud."></textarea>
+        <label for="fTono">Cómo habla <small>tono, persona, tuteo…</small></label>
+        <textarea id="fTono" placeholder="Cercana y experta, como una amiga farmacéutica. Tutea, frases cortas, nada de tecnicismos."></textarea>
+        <label for="fPalabras">Palabras y expresiones suyas</label>
+        <input type="text" id="fPalabras" placeholder="«sin rodeos», «te lo digo como farmacéutica», «pásate»">
+        <label for="fEvitar">Lo que nunca diría</label>
+        <input type="text" id="fEvitar" placeholder="Promesas milagro, «oferta increíble», emojis de fuego">
+        <label for="fEjemplos">Ejemplos de stories que le funcionaron</label>
+        <textarea id="fEjemplos" placeholder="Pega aquí 2 o 3 textos de stories suyas."></textarea>
+        <label for="fCta">Llamada a la acción habitual</label>
+        <input type="text" id="fCta" placeholder="Escríbeme CITA · Pásate por la farmacia">
+        <label>Colores</label>
+        <div class="colors">
+          <div><label for="cPrin">Principal</label><input type="color" id="cPrin" value="#9E182B"></div>
+          <div><label for="cSec">Acento</label><input type="color" id="cSec" value="#F2AFBC"></div>
+          <div><label for="cOsc">Oscuro</label><input type="color" id="cOsc" value="#1D1416"></div>
+          <div><label for="cCla">Claro</label><input type="color" id="cCla" value="#FDEEF0"></div>
+        </div>
+        <label for="fTit">Letra de títulos</label>
+        <select id="fTit"></select>
+        <label for="fTxt">Letra del texto</label>
+        <select id="fTxt"></select>
+        <label for="fNotas">Notas para la IA <small>opcional</small></label>
+        <textarea id="fNotas" placeholder="Ej.: siempre menciona que están en Valls. Nunca habla de precios."></textarea>
+        <label for="fIdeas">Qué vende, temporadas y temas que le funcionan <small>la IA saca de aquí las ideas y el plan de la semana</small></label>
+        <textarea id="fIdeas" style="min-height:140px" placeholder="Productos y servicios, campañas por meses, preguntas que más le hacen, lo que ha funcionado y lo que no."></textarea>
+        <label for="fFechas">Fechas señaladas de su negocio <small>una por línea: «14/06 Día del Donante de Sangre» o «02/05/2027 Día de la Madre». Navidad, Sant Jordi y festivos ya van incluidos.</small></label>
+        <textarea id="fFechas" style="min-height:120px" placeholder="21/03 Día Mundial del Tatuaje"></textarea>
+        <label for="fDrive">Carpeta de Drive con sus fotos <small>enlace; compártela como «cualquier persona con el enlace»</small></label>
+        <input type="text" id="fDrive" placeholder="https://drive.google.com/drive/folders/…">
+        <label for="fMetricool">Marca en tu Metricool <small>número de la marca; solo lo ves tú</small></label>
+        <input type="text" id="fMetricool" inputmode="numeric" placeholder="Ej.: 6463628">
+        <div class="row" style="margin-top:16px">
+          <button class="btn" id="fSave">Guardar marca</button>
+          <button class="btn sec" id="fDel" hidden>Borrar marca</button>
+        </div>
+        <div id="fMsg"></div>
+        <div id="galAdmin" hidden style="border-top:1px solid var(--line);margin-top:20px;padding-top:8px">
+          <h3>Fotos para sus stories</h3>
+          <p class="hint">Las fotos que le haces. Ella las verá en «Fotos de tu sesión con Núria» al crear sus stories.</p>
+          <div class="row"><button class="btn sec" id="galUp" type="button">Subir fotos</button><input type="file" id="galFile" accept="image/*" multiple hidden></div>
+          <div class="gal" id="galList"></div>
+          <div id="galMsg"></div>
+        </div>
+        <div id="accBox" hidden style="border-top:1px solid var(--line);margin-top:20px;padding-top:8px">
+          <h3>Acceso de la clienta</h3>
+          <div id="accList"></div>
+          <label for="aNombre">Nombre</label>
+          <input type="text" id="aNombre" placeholder="Ángeles">
+          <label for="aEmail">Email</label>
+          <input type="text" id="aEmail" inputmode="email" autocomplete="off">
+          <label for="aPass">Contraseña <small>mínimo 8 caracteres; se la pasas tú</small></label>
+          <div class="row"><input type="text" id="aPass" autocomplete="off" style="flex:1 1 200px"><button class="btn sec sm" id="aGen" type="button">Generar una</button></div>
+          <div class="row" style="margin-top:12px"><button class="btn" id="aCreate" type="button">Crear acceso</button></div>
+          <div id="aMsg"></div>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="position:sticky;top:16px">
+          <div class="step">Así se verán sus stories</div>
+          <div class="chips" id="fPal"></div>
+          <canvas id="fPrev" width="1080" height="1920" style="width:min(100%,320px);aspect-ratio:9/16;border-radius:14px;display:block;margin:12px auto 0;box-shadow:0 8px 28px #0003"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="pie"><span class="brandmark">Conecta Branding</span> Un servicio de <a href="https://www.conectabranding.com" target="_blank" rel="noopener">conectabranding.com</a> para que tus stories salgan solas.</footer>
+
+<script src="lib/supabase.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const W = 1080, H = 1920, TOP = 250, BOT = 340, SIDE = 70;
+
+// Equivalentes de las letras nativas de Instagram
+// Equivalentes gratuitos de las letras de las stories de Instagram (según Kapwing)
+const TITULOS = {
+  classic: ["Classic", "Figtree", 700, .98],
+  modern: ["Modern", "Gabarito", 800, .98],
+  strong: ["Strong", "Racing Sans One", 400, 1],
+  typewriter: ["Typewriter", "Courier Prime", 400, 1],
+  literature: ["Literature", "Fraunces", 700, 1],
+  elegant: ["Elegant", "Bodoni Moda", 500, 1.02, true],
+  directional: ["Directional", "Lexend", 600, .95],
+  signature: ["Signature", "Marck Script", 400, 1.2],
+  editor: ["Editor", "JetBrains Mono", 700, .88],
+  bubble: ["Bubble", "Coiny", 400, .95],
+  deco: ["Deco", "Poiret One", 400, 1.05],
+  poster: ["Poster", "Gravitas One", 400, .85],
+  squeeze: ["Squeeze", "Fjalla One", 400, 1.1]
+};
+const TEXTOS = {
+  literature: ["Literature", "Fraunces", 500, .95, 400],
+  classic: ["Classic", "Figtree", 400, 1.02, 400],
+  modern: ["Modern", "Gabarito", 500, .92, 500],
+  typewriter: ["Typewriter", "Courier Prime", 400, .95, 400],
+  elegant: ["Elegant", "Bodoni Moda", 500, .95, 500, true],
+  directional: ["Directional", "Lexend", 400, .88, 400],
+  signature: ["Signature", "Marck Script", 400, 1.1, 400],
+  editor: ["Editor", "JetBrains Mono", 400, .82, 400],
+  deco: ["Deco", "Poiret One", 400, 1, 400]
+};
+// rol: [usa fuente de título?, tamaño base, interlineado, cursiva]
+const ROLES = {
+  titulo: [true, 76, 1.12], destacado: [true, 88, 1.05],
+  cuerpo: [false, 66, 1.15], pensamiento: [false, 70, 1.15, true], pequeno: [false, 40, 1.2]
+};
+const ROL_N = { titulo:"Letra: título", destacado:"Letra: grande", cuerpo:"Letra: texto", pensamiento:"Letra: cursiva", pequeno:"Letra: pequeña" };
+const EST_N = { caja:"Con fondo", "caja-invertida":"Con fondo claro", libre:"Sin fondo" };
+const ZON_N = { arriba:"Va arriba", centro:"Va en el centro", abajo:"Va abajo" };
+const PAL_N = { marca:"Marca", seria:"Seria", clara:"Clara" };
+const GOALS = ["Vender", "Enseñar algo", "Conectar", "Detrás de cámaras", "Mi día a día", "Anunciar una novedad"];
+
+function palettes(c){
+  const lum = h => { const n = parseInt(h.slice(1),16); return (.299*(n>>16&255)+.587*(n>>8&255)+.114*(n&255))/255; };
+  const onP = lum(c.principal) > .6 ? c.oscuro : "#FFFFFF";
+  return {
+    marca: { texto:"#FFFFFF", caja:c.principal, sobre:onP, acento:c.secundario, fondo:c.principal },
+    seria: { texto:"#FFFFFF", caja:c.oscuro, sobre:c.secundario, acento:c.secundario, fondo:c.oscuro },
+    clara: { texto:c.oscuro, caja:c.claro, sobre:c.principal, acento:c.principal, fondo:c.claro }
+  };
+}
+function fontFor(brand, rol, tam){
+  const r = ROLES[rol] || ROLES.cuerpo;
+  if (r[0]) { const f = TITULOS[brand.fuenteTitulo] || TITULOS.classic; return { css:`${f[4]?"italic ":""}${f[2]} ${Math.round(r[1]*f[3]*tam)}px "${f[1]}"`, size:r[1]*f[3]*tam, lh:r[2] }; }
+  const f = TEXTOS[brand.fuenteTexto] || TEXTOS.literature;
+  const w = rol === "pequeno" ? f[4] : f[2];
+  return { css:`${r[3]||f[5]?"italic ":""}${w} ${Math.round(r[1]*f[3]*tam)}px "${f[1]}"`, size:r[1]*f[3]*tam, lh:r[2] };
+}
+async function fontsReady(brand){
+  const t = TITULOS[brand.fuenteTitulo] || TITULOS.classic, x = TEXTOS[brand.fuenteTexto] || TEXTOS.literature;
+  try { await Promise.all([`${t[4]?"italic ":""}${t[2]} 40px "${t[1]}"`, `italic ${x[2]} 40px "${x[1]}"`, `${x[2]} 40px "${x[1]}"`, `italic ${x[2]} 40px "${x[1]}"`, `${x[4]} 40px "${x[1]}"`].map(f => document.fonts.load(f))); } catch {}
+}
+
+function wrapLines(ctx, text, maxW){
+  const out = [];
+  for (const para of String(text).split("\n")) {
+    let line = "";
+    for (const w of para.split(/\s+/).filter(Boolean)) {
+      const t = line ? line + " " + w : w;
+      if (ctx.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t;
+    }
+    out.push(line);
+  }
+  return out;
+}
+
+// Pinta una story (mismas reglas que el motor del editor de Núria)
+function drawStory(cv, s, brand, photos){
+  const ctx = cv.getContext("2d"), pals = palettes(brand.colores), pal = pals[s.paleta] || pals.marca;
+  ctx.clearRect(0,0,W,H);
+  let img = s.foto != null ? photos[s.foto] : null;
+  if (img && img.tagName === "VIDEO" && img.readyState < 2) img = img.poster0 || null;
+  if (img) {
+    const iw = img.videoWidth || img.naturalWidth || img.width, ih = img.videoHeight || img.naturalHeight || img.height;
+    const r = Math.max(W/iw, H/ih), w = iw*r, h = ih*r;
+    const y = s.enfoque === "arriba" ? 0 : s.enfoque === "abajo" ? H-h : (H-h)/2;
+    ctx.drawImage(img, (W-w)/2, y, w, h);
+    const o = Math.max(0, Math.min(.7, s.oscurecer ?? .2));
+    if (o) { ctx.fillStyle = `rgba(0,0,0,${o})`; ctx.fillRect(0,0,W,H); }
+  } else { ctx.fillStyle = pal.fondo; ctx.fillRect(0,0,W,H); }
+
+  const zonas = { arriba:[], centro:[], abajo:[] };
+  for (const b of s.bloques || []) (zonas[b.zona] || zonas.centro).push(b);
+  const gap = 34; let warn = false;
+  for (const [z, bl] of Object.entries(zonas)) {
+    if (!bl.length) continue;
+    const m = bl.map(b => {
+      const f = fontFor(brand, b.rol, (b.tam || 1) * (img ? 1 : 1.2)); ctx.font = f.css;
+      const box = (b.estilo || "caja") !== "libre";
+      const lines = wrapLines(ctx, b.texto || "", box && b.rol !== "titulo" && b.rol !== "destacado" ? Math.round(W*.6) : W - 2*SIDE - 80);
+      const lh = f.size * f.lh;
+      return { b, f, lines, lh, h: lh*lines.length + (box ? 40 : 0) };
+    });
+    const total = m.reduce((a,x) => a + x.h, 0) + gap*(m.length-1);
+    let y = z === "arriba" ? TOP + 70 : z === "abajo" ? H - BOT - 30 - total : (H - total)/2;
+    if (y < TOP || y + total > H - BOT + 10) warn = true;
+    // sobre fondo liso, la caja no puede ser del mismo color que el fondo
+    for (const x of m) { paintBlock(ctx, x, y + 8, pal, img ? null : pal.fondo); y += x.h + gap; }
+  }
+  return warn;
+}
+function paintBlock(ctx, {b, f, lines, lh}, y, pal, plain){
+  const est = b.estilo || "caja";
+  let bg = null, fg = pal.texto;
+  if (est === "caja") { bg = pal.caja; fg = pal.sobre; }
+  else if (est === "caja-invertida") { bg = pal.sobre; fg = pal.caja; }
+  else if (b.rol === "destacado") fg = pal.acento;
+  // sobre fondo liso, una caja del mismo color que el fondo no se vería
+  if (bg && plain && bg.toUpperCase() === plain.toUpperCase()) { bg = pal.acento; fg = plain; }
+  ctx.font = f.css; ctx.textBaseline = "top"; ctx.textAlign = "left";
+  const padX = 58, padY = 24;
+  // como en Instagram: un solo bloque rectangular con esquinas suaves para todo el texto
+  if (bg) {
+    const maxW = Math.max(...lines.map(l => ctx.measureText(l).width));
+    ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect((W - maxW)/2 - padX, y - padY + 4, maxW + 2*padX, lh*lines.length + 2*padY - 4, 8); ctx.fill();
+  }
+  lines.forEach((l, i) => {
+    if (!l) return;
+    const w = ctx.measureText(l).width, x = (W - w)/2, ly = y + i*lh;
+    if (bg) { ctx.fillStyle = fg; ctx.fillText(l, x, ly + (lh - f.size)/2); }
+    else { ctx.save(); ctx.shadowColor = "rgba(0,0,0,.75)"; ctx.shadowBlur = 14; ctx.shadowOffsetY = 4; ctx.fillStyle = fg; ctx.fillText(l, x, ly + (lh - f.size)/2); ctx.restore(); }
+  });
+}
+
+const SAMPLE = [
+  { paleta:"marca", bloques:[
+    { texto:"«Ya me pondré con las redes en enero»", rol:"pensamiento", estilo:"libre", zona:"arriba" },
+    { texto:"Así se verán tus stories", rol:"titulo", estilo:"caja", zona:"centro" },
+    { texto:"Con tus colores y tu letra.", rol:"cuerpo", estilo:"libre", zona:"abajo" } ] }
+];
+function sampleFor(brand, paleta){ return { ...SAMPLE[0], paleta, bloques: SAMPLE[0].bloques.map((b,i) => i===1 ? { ...b, texto: brand.negocio || b.texto } : b) }; }
+
+// ---------- conexión ----------
+const SUPA_URL = "https://rxwhfnvftcdojyodzvlb.supabase.co";
+const SUPA_KEY = "sb_publishable_1hiXWT1ozfViyS8TeQeOhA_iPzlTthx";
+const sb = window.supabase.createClient(SUPA_URL, SUPA_KEY);
+
+// ---------- estado ----------
+let isAdmin = false, perfil = null;
+let brands = {};          // id -> marca
+let cuentas = [];         // perfiles de clientas (solo admin)
+let current = null;       // id de la marca activa
+let photos = [];          // HTMLImageElement
+let photoBlobs = [];      // Blob reducidos para la IA
+let seq = null;           // {stories:[...]}
+let goal = GOALS[0], count = 3, lastIdea = "";
+
+const VIEWS = ["loading","vLogin","vNueva","vCrear","vClientas","vFicha"];
+function show(v){
+  for (const id of VIEWS) $("#"+id).hidden = id !== v;
+  document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-pressed", (b.dataset.v === "crear") === (v === "vCrear")));
+}
+function msg(el, text){ const d = $(el); d.textContent = ""; if (text) { const p = document.createElement("div"); p.className = "msg"; p.textContent = text; d.append(p); } }
+const fromDb = r => ({ ...r, fuenteTitulo: r.fuente_titulo, fuenteTexto: r.fuente_texto });
+const toDb = b => { const { fuenteTitulo, fuenteTexto, id, creada, ...rest } = b; return { ...rest, fuente_titulo: fuenteTitulo, fuente_texto: fuenteTexto }; };
+
+// Llama a la IA del servidor
+async function ia(body){
+  const { data: { session } } = await sb.auth.getSession();
+  const r = await fetch(SUPA_URL + "/functions/v1/estudio", { method:"POST", headers:{ "Content-Type":"application/json", apikey: SUPA_KEY, Authorization: "Bearer " + session?.access_token }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({ error:"fallo" }));
+  if (!r.ok || j.error) throw { code: j.error || "fallo" };
+  return j;
+}
+async function adminCall(body){
+  const { data: { session } } = await sb.auth.getSession();
+  const r = await fetch(SUPA_URL + "/functions/v1/admin", { method:"POST", headers:{ "Content-Type":"application/json", apikey: SUPA_KEY, Authorization: "Bearer " + session?.access_token }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({ error:"fallo" }));
+  if (!r.ok || j.error) throw { code: j.error || "fallo" };
+  return j;
+}
+const IA_ERR = { limite:"Has llegado al máximo de stories de hoy. Mañana más.", ocupado:"La IA está muy ocupada. Prueba en un minuto.", sin_clave:"La IA todavía no está activada.", sin_marca:"Tu marca aún no está configurada. Avisa a Núria.", sin_sesion:"Se ha cerrado la sesión. Vuelve a entrar.", rechazo:"La IA no ha querido hacer este texto. Prueba a contarlo de otra forma." };
+
+// ---------- arranque y sesión ----------
+let recovery = /type=recovery/.test(location.hash);
+sb.auth.onAuthStateChange((ev) => { if (ev === "PASSWORD_RECOVERY") { recovery = true; show("vNueva"); } });
+
+async function boot(){
+  const { data: { session } } = await sb.auth.getSession();
+  if (recovery && session) { show("vNueva"); return; }
+  if (!session) return showLogin();
+  const { data: p } = await sb.from("perfiles").select("*").eq("id", session.user.id).single();
+  if (!p || !p.activa) { await sb.auth.signOut(); return showLogin("Tu acceso no está activo. Habla con Núria."); }
+  perfil = p; isAdmin = p.rol === "admin";
+  $("#logout").hidden = false; $("#myPass").hidden = false;
+  if (isAdmin) {
+    current = p.marca_id || null;
+    $("#tabs").hidden = false; $("#brandPick").hidden = false;
+    $("#appSub").textContent = "Panel de Núria: tus clientas, sus marcas y sus stories.";
+    await loadAdmin();
+    show(Object.keys(brands).length ? "vCrear" : "vClientas");
+  } else {
+    if (!p.marca_id) { show("vCrear"); msg("#genMsg", "Tu marca aún no está configurada. Avisa a Núria."); return; }
+    const { data: m } = await sb.from("marcas").select("*").eq("id", p.marca_id).single();
+    if (m) { brands = { [m.id]: fromDb(m) }; current = m.id; applyBrand(); }
+    show("vCrear");
+  }
+}
+async function loadAdmin(){
+  const [{ data: ms }, { data: ps }] = await Promise.all([sb.from("marcas").select("*").order("negocio"), sb.from("perfiles").select("*").eq("rol","clienta")]);
+  brands = {}; (ms || []).forEach(m => brands[m.id] = fromDb(m));
+  cuentas = ps || [];
+  renderClients(); fillBrandSel();
+}
+async function showLogin(text){
+  const { data: hay } = await sb.rpc("hay_admin");
+  const primera = hay === false;
+  $("#lTitle").textContent = primera ? "Crea tu cuenta de administradora" : "Entra en tu estudio";
+  $("#lIntro").textContent = primera ? "Es la primera vez: la cuenta que crees ahora será la de administradora. Después nadie más podrá registrarse por su cuenta." : "Con el email y la contraseña que te ha dado Núria.";
+  $("#lGo").textContent = primera ? "Crear cuenta" : "Entrar";
+  $("#lForgot").hidden = primera;
+  $("#loginForm").dataset.primera = primera ? "1" : "";
+  msg("#lMsg", text || "");
+  show("vLogin");
+  const demo = { negocio:"Conecta Branding", colores:{ principal:"#9B1C31", secundario:"#F7D6DC", oscuro:"#1D1416", claro:"#FFF8F6" }, fuenteTitulo:"classic", fuenteTexto:"literature" };
+  await fontsReady(demo); drawStory($("#loginPreview"), sampleFor(demo,"marca"), demo, []);
+}
+$("#loginForm").onsubmit = async e => {
+  e.preventDefault();
+  const email = $("#lEmail").value.trim(), password = $("#lPass").value;
+  $("#lGo").disabled = true; msg("#lMsg", "");
+  try {
+    if ($("#loginForm").dataset.primera) {
+      if (password.length < 8) throw { message: "La contraseña necesita al menos 8 caracteres." };
+      const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } });
+      if (error) throw error;
+      if (!data.session) { msg("#lMsg", "Te hemos enviado un email para confirmar la cuenta. Ábrelo y vuelve aquí."); return; }
+    } else {
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) throw { message: "Email o contraseña incorrectos." };
+    }
+    $("#lPass").value = ""; show("loading"); await boot();
+  } catch (err) { msg("#lMsg", err.message || "No se ha podido entrar."); }
+  finally { $("#lGo").disabled = false; }
+};
+$("#lForgot").onclick = async () => {
+  const email = $("#lEmail").value.trim();
+  if (!email) { msg("#lMsg", "Escribe tu email arriba y vuelve a pulsar."); return; }
+  await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+  msg("#lMsg", "Si ese email tiene acceso, te llegará un enlace para poner una contraseña nueva.");
+};
+$("#nuevaForm").onsubmit = async e => {
+  e.preventDefault();
+  const password = $("#nPass").value;
+  if (password.length < 8) { msg("#nMsg", "Mínimo 8 caracteres."); return; }
+  const { error } = await sb.auth.updateUser({ password });
+  if (error) { msg("#nMsg", "No se ha podido guardar. Pide otro enlace."); return; }
+  recovery = false; history.replaceState(null, "", location.pathname); $("#nPass").value = ""; show("loading"); boot();
+};
+$("#myPass").onclick = () => { $("#nPass").value = ""; show("vNueva"); };
+$("#logout").onclick = async () => { await sb.auth.signOut(); location.reload(); };
+
+// ---------- marca activa ----------
+function fillBrandSel(){
+  const sel = $("#brandSel"), keep = current;
+  sel.textContent = "";
+  const ids = Object.keys(brands).sort((a,b) => (brands[a].negocio||"").localeCompare(brands[b].negocio||""));
+  for (const id of ids) sel.add(new Option(brands[id].negocio || "Sin nombre", id));
+  current = ids.includes(keep) ? keep : ids[0] || null;
+  if (current) { sel.value = current; applyBrand(); }
+}
+function applyBrand(){
+  const b = brands[current]; if (!b) return;
+  document.documentElement.style.setProperty("--acc", b.colores?.principal || "#9E182B");
+  if (!isAdmin) { $("#appTitle").textContent = "Stories de " + (b.negocio || "tu marca"); }
+  rerenderAll(); renderGalPick(); loadPlan(); estadoIA();
+}
+let iaOk = null;
+async function estadoIA(){
+  if (iaOk !== null) return;
+  try { iaOk = !!(await ia({ accion: "estado" })).ia; } catch { return; }
+  const a = $("#iaAviso"); a.hidden = iaOk;
+  a.textContent = isAdmin ? "La IA está apagada: falta la clave de Claude (ANTHROPIC_API_KEY) en Supabase › Edge Functions › Secrets. Mientras, las stories se montan solo con tu texto y el plan es la semana tipo." : "La IA aún se está activando: de momento tus stories se montan con tu texto tal cual.";
+}
+$("#brandSel").onchange = e => { current = e.target.value; applyBrand(); };
+
+// ---------- fotos ----------
+function blobFromCanvas(c){ return new Promise(r => c.toBlob(r, "image/jpeg", .82)); }
+function frameOf(el){
+  const iw = el.videoWidth || el.naturalWidth || el.width, ih = el.videoHeight || el.naturalHeight || el.height;
+  const sc = Math.min(1, 768 / Math.max(iw, ih)), c = document.createElement("canvas");
+  c.width = Math.round(iw*sc); c.height = Math.round(ih*sc);
+  c.getContext("2d").drawImage(el, 0, 0, c.width, c.height); return c;
+}
+function addMedia(el){
+  photos.push(el);
+  const c = frameOf(el); el.thumb = c.toDataURL("image/jpeg", .7);
+  if (el.tagName === "VIDEO") { el.poster0 = c; }
+  blobFromCanvas(c).then(b => { const k = photos.indexOf(el); if (k >= 0) photoBlobs[k] = b; });
+  renderThumbs(); rerenderAll(); startLoop();
+}
+function addFiles(files){
+  for (const f of [...files].filter(f => /^(image|video)\//.test(f.type)).slice(0, 6 - photos.length)) {
+    const url = URL.createObjectURL(f);
+    if (f.type.startsWith("video/")) {
+      const v = document.createElement("video");
+      v.muted = true; v.loop = true; v.playsInline = true; v.preload = "auto"; v.setAttribute("playsinline", ""); v.setAttribute("muted", "");
+      v.onloadeddata = () => { v.onloadeddata = null; v.currentTime = Math.min(.5, (v.duration || 1) / 2); };
+      v.onseeked = () => { v.onseeked = null; addMedia(v); v.play().catch(() => {}); if (v.duration > 60) msg("#genMsg", "Ese vídeo dura más de 60 segundos: en la story se cortará al minuto."); };
+      v.src = url; v.load();
+    } else {
+      const img = new Image(); img.onload = () => addMedia(img); img.src = url;
+    }
+  }
+}
+function renderThumbs(){
+  const t = $("#thumbs"); t.textContent = "";
+  photos.forEach((img, i) => {
+    const fig = document.createElement("figure"), im = document.createElement("img"), cap = document.createElement("figcaption"), x = document.createElement("button");
+    im.src = img.thumb || img.src; im.alt = (img.tagName === "VIDEO" ? "Vídeo " : "Foto ") + (i+1); cap.textContent = i+1; x.textContent = "×"; x.ariaLabel = "Quitar " + im.alt.toLowerCase();
+    if (img.tagName === "VIDEO") { const t = document.createElement("span"); t.className = "vid"; t.textContent = "▶ " + Math.round(Math.min(60, img.duration || 0)) + " s"; fig.append(t); }
+    x.onclick = () => { if (img.tagName === "VIDEO") img.pause(); photos.splice(i,1); photoBlobs.splice(i,1); if (seq) seq.stories.forEach(s => { if (s.foto === i) s.foto = null; else if (s.foto > i) s.foto--; }); renderThumbs(); rerenderAll(); };
+    fig.append(im, cap, x); t.append(fig);
+  });
+}
+$("#drop").onclick = () => $("#file").click();
+$("#drop").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("#file").click(); } };
+$("#file").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
+$("#drop").ondragover = e => e.preventDefault();
+$("#drop").ondrop = e => { e.preventDefault(); addFiles(e.dataTransfer.files); };
+
+function chips(el, items, get, set){
+  const box = $(el); box.textContent = "";
+  for (const [k, label] of items) {
+    const b = document.createElement("button"); b.className = "chip"; b.textContent = label; b.type = "button";
+    b.setAttribute("aria-pressed", get() === k); b.onclick = () => { set(k); chips(el, items, get, set); };
+    box.append(b);
+  }
+}
+chips("#goals", GOALS.map(g => [g,g]), () => goal, v => goal = v);
+chips("#counts", [1,2,3,4,5,6,7,8,9,10].map(n => [n, String(n)]), () => count, v => count = v);
+
+// ---------- IA ----------
+// Sin IA: reparte el texto con criterio (gancho, una idea por story, cierre con la palabra clave)
+function fallbackSeq(idea, n){
+  let txt = String(idea || "").trim(), sticker = "", cierre = "";
+  txt = txt.replace(/Sticker:\s*([^\n]*?)(?:\.\s|\.$|\n|$)/i, (_, x) => { sticker = x.trim(); return " "; });
+  txt = txt.replace(/Cierre:\s*([^\n]*?)(?:\.\s|\.$|\n|$)/i, (_, x) => { cierre = x.trim(); return " "; });
+  let frases = txt.split(/(?<=[.!?…])\s+|\n+/).map(x => x.trim()).filter(Boolean);
+  if (!cierre) {
+    const k = frases.findIndex(f => /\b[A-ZÁÉÍÓÚÑ]{4,}\b/.test(f) && /escr[ií]b|coment|respond|pide|reserva|pásate|pasate/i.test(f));
+    if (k >= 0) { cierre = frases[k]; frases.splice(k, 1); }
+  }
+  const palabras = f => f.split(/\s+/).length;
+  const cuerpo = Math.max(1, n - (cierre ? 1 : 0));
+  // agrupa las frases en tantas stories como haga falta, sin pasar de ~28 palabras por story
+  const grupos = [];
+  for (const f of frases) {
+    const g = grupos[grupos.length - 1];
+    if (g && (grupos.length >= cuerpo || (palabras(g.join(" ")) + palabras(f) <= 16 && g.length < 2))) g.push(f); else grupos.push([f]);
+  }
+  while (grupos.length > cuerpo) { const last = grupos.pop(); grupos[grupos.length - 1].push(...last); }
+  const nf = photos.length, out = [];
+  grupos.forEach((g, i) => {
+    const foto = nf ? i % nf : null, arriba = i % 2 === 0;
+    let [primera, ...resto] = g, larga = palabras(primera) > 12;
+    // frase larga sola: la parte en título corto + texto, por una pausa natural
+    if (larga && !resto.length && !(i === 0 && /\?$/.test(primera))) {
+      const w = primera.split(/\s+/), coma = w.findIndex((x, k) => k >= 2 && k <= 9 && /,$/.test(x));
+      let j = coma >= 0 ? coma + 1 : w.findIndex((x, k) => k >= 4 && k <= 9 && /^(entre|para|con|y|que|porque|hasta|cuando|si|pero|sin)$/i.test(x));
+      if (j < 0) j = 7;
+      resto = [w.slice(j).join(" ")]; primera = w.slice(0, j).join(" ").replace(/,$/, ""); larga = false;
+    }
+    const bloques = [];
+    if (i === 0 && (/^[«"¿]/.test(primera) || /\?$/.test(primera))) bloques.push({ texto: primera, rol: "pensamiento", estilo: "libre", zona: arriba ? "arriba" : "abajo" });
+    else if (/\d/.test(primera) && palabras(primera) <= 6) bloques.push({ texto: primera, rol: "destacado", estilo: "libre", zona: "centro" });
+    else bloques.push({ texto: primera, rol: larga ? "cuerpo" : "titulo", estilo: larga && foto == null ? "libre" : "caja", zona: arriba ? "arriba" : "abajo" });
+    if (resto.length) bloques.push({ texto: resto.join(" "), rol: "cuerpo", estilo: foto == null ? "libre" : "caja-invertida", zona: arriba ? (foto == null ? "centro" : "abajo") : "abajo" });
+    const mucho = palabras(g.join(" ")) > 18;
+    out.push({ foto, paleta: foto == null && mucho ? "clara" : (i === 1 && grupos.length > 2 ? "seria" : "marca"), oscurecer: mucho ? .38 : .22, enfoque: "centro", sticker: i === 0 && sticker ? sticker : "", bloques });
+  });
+  if (cierre) out.push({ foto: nf ? (out.length % nf) : null, paleta: "seria", oscurecer: .45, enfoque: "centro", sticker: !out.length && sticker ? sticker : "",
+    bloques: [{ texto: cierre.replace(/\.$/, ""), rol: "titulo", estilo: "caja-invertida", zona: "abajo" }] });
+  if (sticker && out.length && !out.some(s => s.sticker)) out[0].sticker = sticker;
+  return { stories: out.length ? out : [{ foto: nf ? 0 : null, paleta:"marca", sticker:"", bloques:[{ texto: idea || "Tu texto aquí", rol:"titulo", estilo:"caja", zona:"centro" }] }] };
+}
+function clean(r){
+  const okR = Object.keys(ROLES), okE = Object.keys(EST_N), okZ = Object.keys(ZON_N), okP = Object.keys(PAL_N);
+  const st = (Array.isArray(r?.stories) ? r.stories : []).slice(0, 10).map(s => ({
+    foto: Number.isInteger(s.foto) && s.foto >= 0 && s.foto < photos.length ? s.foto : null,
+    paleta: okP.includes(s.paleta) ? s.paleta : "marca",
+    oscurecer: typeof s.oscurecer === "number" ? s.oscurecer : .2,
+    enfoque: ["arriba","centro","abajo"].includes(s.enfoque) ? s.enfoque : "centro",
+    sticker: typeof s.sticker === "string" ? s.sticker.trim() : "",
+    bloques: (Array.isArray(s.bloques) ? s.bloques : []).slice(0, 4).map(b => ({
+      texto: String(b.texto || ""), rol: okR.includes(b.rol) ? b.rol : "cuerpo",
+      estilo: okE.includes(b.estilo) ? b.estilo : "libre", zona: okZ.includes(b.zona) ? b.zona : "centro", tam: 1 }))
+  }));
+  return st.length ? { stories: st, consejo: typeof r?.consejo === "string" ? r.consejo : "" } : null;
+}
+const b64 = blob => new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(",")[1]); fr.readAsDataURL(blob); });
+async function generate(change){
+  const idea = $("#idea").value.trim();
+  if (!idea && !change) { msg("#genMsg", "Cuéntame primero qué quieres contar."); return; }
+  if (!brands[current]) { msg("#genMsg", "Primero hay que crear una marca."); return; }
+  if (!change) lastIdea = idea;
+  msg("#genMsg", "");
+  const btn = change ? $("#redo") : $("#go"), label = btn.textContent;
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Creando…';
+  try {
+    const fotos = await Promise.all(photoBlobs.filter(Boolean).map(b64));
+    const videos = photos.map((m, k) => m.tagName === "VIDEO" ? k : -1).filter(k => k >= 0);
+    const r = await ia({ accion:"generar", marca_id: current, idea: lastIdea, objetivo: goal, cuantas: count, fotos, videos, cambio: change || undefined, actual: change ? seq?.stories : undefined });
+    seq = clean(r) || fallbackSeq(lastIdea, count);
+    await renderResult();
+    $("#result").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    if (seq.consejo) msg("#genMsg", "💡 " + seq.consejo);
+  } catch (e) {
+    if (e?.code === "sin_clave" && !change) { seq = fallbackSeq(lastIdea, count); await renderResult(); msg("#genMsg", "La IA todavía no está activada: te las he montado con tu texto tal cual."); }
+    else msg("#genMsg", IA_ERR[e?.code] || "No se han podido crear. Vuelve a intentarlo.");
+  } finally { btn.disabled = false; btn.textContent = label; }
+}
+$("#go").onclick = () => generate();
+
+// ---------- ideas cuando no sabe qué subir ----------
+const IDEAS_BASE = [
+  ["Mi día a día", "Enseña un momento de tu día que te guste (un café, un paseo, algo que te ha hecho reír) y pregunta a tu gente cómo lo viven ellos."],
+  ["Detrás de cámaras", "Enseña cómo preparas tu día o tu espacio y qué es lo primero que haces al llegar."],
+  ["Enseñar algo", "Responde la pregunta que más te hacen los clientes, como si se la contestaras en persona."],
+  ["Conectar", "Cuenta un error que veías en tus clientes y cómo les ayudaste a evitarlo."],
+  ["Vender", "Presenta un producto o servicio: para quién es, qué problema resuelve y cómo conseguirlo."],
+  ["Conectar", "Haz una encuesta: dos opciones sobre algo de tu sector y luego comentas el resultado."],
+  ["Anunciar una novedad", "Algo nuevo esta semana: un producto, un horario, un hueco libre o un cambio."]
+];
+// Ideas sin IA: salen del banco de ideas de su ficha
+function ideasDeMarca(b){
+  const out = [], txt = b?.ideas || "";
+  for (const linea of txt.split("\n")) {
+    const m = linea.match(/^(Ideas|Preguntas frecuentes[^:]*|Detrás de cámaras)\s*:\s*(.+)$/i); if (!m) continue;
+    const obj = /^pregunt/i.test(m[1]) ? "Enseñar algo" : /^detr/i.test(m[1]) ? "Detrás de cámaras" : "";
+    for (let it of m[2].split(/;|,(?![^(]*\))/).map(x => x.trim().replace(/\.$/, "")).filter(x => x.length > 6)) {
+      const o = obj || (/lifestyle|día a día|rutina/i.test(it) ? "Mi día a día" : /detrás|por dentro|equipo|grabación/i.test(it) ? "Detrás de cámaras" : /lote|pack|vale|campaña|cita|reserva/i.test(it) ? "Vender" : "Enseñar algo");
+      if (/^¿/.test(it)) it = "Respondo en stories la pregunta que más me hacen: " + it;
+      out.push({ objetivo: o, idea: it.charAt(0).toUpperCase() + it.slice(1) + "." });
+    }
+  }
+  return out;
+}
+function ideasFallback(){
+  const propias = ideasDeMarca(brands[current]).sort(() => Math.random() - .5);
+  const base = IDEAS_BASE.map(([objetivo, idea]) => ({ objetivo, idea })).sort(() => Math.random() - .5);
+  return (propias.length >= 3 ? propias : [...propias, ...base]).slice(0, 3);
+}
+function showIdeas(list){
+  const box = $("#ideas"); box.textContent = "";
+  for (const it of list) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.style.textAlign = "left"; b.style.borderRadius = "12px";
+    b.textContent = (it.objetivo ? it.objetivo + ": " : "") + it.idea;
+    b.onclick = () => { $("#idea").value = it.idea; if (GOALS.includes(it.objetivo)) { goal = it.objetivo; chips("#goals", GOALS.map(g => [g,g]), () => goal, v => goal = v); } box.textContent = ""; $("#idea").focus(); };
+    box.append(b);
+  }
+}
+$("#ideasBtn").onclick = async () => {
+  if (!brands[current]) return;
+  const btn = $("#ideasBtn"), label = btn.textContent;
+  btn.disabled = true; btn.innerHTML = '<span class="spin" style="border-color:#9993;border-top-color:currentColor"></span>Pensando…';
+  try {
+    const r = await ia({ accion:"ideas", marca_id: current, semana_txt: planTxt() });
+    const list = (Array.isArray(r?.ideas) ? r.ideas : []).slice(0,4).map(x => ({ objetivo: String(x.objetivo || ""), idea: String(x.idea || "") })).filter(x => x.idea);
+    showIdeas(list.length ? list : ideasFallback());
+  } catch (e) {
+    if (e?.code === "limite") msg("#genMsg", IA_ERR.limite);
+    showIdeas(ideasFallback());
+  } finally { btn.disabled = false; btn.textContent = label; }
+};
+$("#redo").onclick = () => { const c = $("#change").value.trim(); if (c) generate(c).then(() => $("#change").value = ""); };
+
+// ---------- plan de la semana ----------
+const DIAS = ["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
+let plan = null;
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+function lunesDe(off){ const d = new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate() - (d.getDay()+6)%7 + 7*off); return d; }
+const semanaSel = () => iso(lunesDe(+$("#planWeek").value || 0));
+const hechoKey = (i) => `hecho:${current}:${semanaSel()}:${i}`;
+function planTxt(){ return plan?.dias?.map(d => `${d.dia}: ${d.titulo}`).join("\n") || ""; }
+// Sin IA: la semana tipo, con temas de su banco de ideas
+const SEMANA_BASE = [
+  ["Mi historia","Conectar","Cómo empezó todo","Cuenta un momento de tu historia o de la del negocio: cómo empezaste, un día difícil o por qué haces lo que haces. Cierra con una reflexión.","Foto + texto",3,"",""],
+  ["Día a día","Mi día a día","Un momento real de hoy","Enseña cómo empieza tu día en el local o algo que te ha pasado hoy. Sin vender.","Vídeo + texto",3,"Encuesta: ¿Te pasa a ti también? Sí / A veces",""],
+  ["Prueba social","Vender","Lo que dice una clienta","Enseña un mensaje o reseña de una clienta (una por story) y qué le cambió.","Captura + texto",3,"",""],
+  ["Enseñar","Enseñar algo","La pregunta de la semana","Responde la pregunta que más te han hecho esta semana, como se la contestarías en persona.","Vídeo hablando a cámara",3,"",""],
+  ["Palabra clave","Vender","Una sola story con tu palabra","Una única story: qué te pueden pedir y la palabra para escribirte.","Fondo de color + texto",1,"",""],
+  ["Vender","Vender","Tu producto o servicio estrella","Para quién es, qué cambia y cómo conseguirlo. Un motivo para hacerlo ahora.","Foto + texto",4,"",""],
+  ["Preguntas","Enseñar algo","Respondo vuestras preguntas","Primero la caja de preguntas; luego respondes 2 o 3 y la última sobre lo que ofreces.","Vídeo hablando a cámara",4,"Pregunta: ¿Qué quieres saber?",""]
+];
+function planBase(){
+  const b = brands[current], propias = ideasDeMarca(b);
+  return { resumen: "", dias: SEMANA_BASE.map(([tipo, objetivo, titulo, idea, formato, stories, sticker], i) => {
+    const p = propias[i % Math.max(1, propias.length)];
+    const usar = p && [3,5,6].includes(i);
+    return { dia: DIAS[i], tipo, objetivo, titulo, idea: usar ? p.idea : idea, que_grabar: "", formato, stories, sticker, cta: ["Vender","Palabra clave","Preguntas"].includes(tipo) ? (b?.cta || "").split("·")[0].trim() : "" };
+  }) };
+}
+function renderPlan(){
+  const box = $("#week"); box.textContent = "";
+  $("#planResumen").hidden = !plan?.resumen; $("#planResumen").textContent = plan?.resumen || "";
+  $("#planGo").textContent = plan ? "Rehacer el plan" : "Planificar mi semana";
+  if (!plan?.dias?.length) return;
+  const lunes = lunesDe(+$("#planWeek").value || 0), hoy = iso(new Date());
+  let hoyEl = null;
+  plan.dias.forEach((d, i) => {
+    const fecha = new Date(lunes); fecha.setDate(lunes.getDate() + i);
+    const card = document.createElement("article"); card.className = "day";
+    if (iso(fecha) === hoy) { card.classList.add("hoy"); hoyEl = card; }
+    if (localStorage.getItem(hechoKey(i))) card.classList.add("hecho");
+    const top = document.createElement("div"); top.className = "dtop";
+    const a = document.createElement("span"); a.textContent = (iso(fecha) === hoy ? "Hoy · " : "") + d.dia + " " + fecha.getDate();
+    const t = document.createElement("span"); t.textContent = d.tipo; top.append(a, t);
+    const h = document.createElement("h4"); h.textContent = d.titulo;
+    const p = document.createElement("p"); p.textContent = d.idea;
+    card.append(top, h, p);
+    const meta = (k, v) => { if (!v) return; const m = document.createElement("div"); m.className = "meta"; const b = document.createElement("b"); b.textContent = k + ": "; m.append(b, v); card.append(m); };
+    meta("Qué grabar", d.que_grabar); meta("Formato", d.formato + (d.stories ? ` · ${d.stories} ${d.stories === 1 ? "story" : "stories"}` : "")); meta("Sticker", d.sticker); meta("Cierre", d.cta);
+    const acts = document.createElement("div"); acts.className = "acts";
+    const go = document.createElement("button"); go.className = "btn sm"; go.type = "button"; go.textContent = "Crear estas stories";
+    go.onclick = () => usarDia(d);
+    const lab = document.createElement("label"); lab.className = "chk"; const ck = document.createElement("input"); ck.type = "checkbox"; ck.checked = card.classList.contains("hecho");
+    ck.onchange = () => { if (ck.checked) localStorage.setItem(hechoKey(i), "1"); else localStorage.removeItem(hechoKey(i)); card.classList.toggle("hecho", ck.checked); };
+    lab.append(ck, "Hecho"); acts.append(go, lab); card.append(acts);
+    box.append(card);
+  });
+  if (hoyEl) requestAnimationFrame(() => box.scrollTo({ left: hoyEl.offsetLeft - box.offsetLeft - 2, behavior: "auto" }));
+}
+function usarDia(d){
+  const partes = [d.titulo + ".", d.idea];
+  if (d.sticker) partes.push("Sticker: " + d.sticker + ".");
+  if (d.cta) partes.push("Cierre: " + d.cta + ".");
+  $("#idea").value = partes.join(" ");
+  if (GOALS.includes(d.objetivo)) { goal = d.objetivo; chips("#goals", GOALS.map(g => [g,g]), () => goal, v => goal = v); }
+  const n = Math.min(5, Math.max(1, +d.stories || 3)); count = n; chips("#counts", [1,2,3,4,5,6,7,8,9,10].map(k => [k, String(k)]), () => count, v => count = v);
+  msg("#grabarHint", d.que_grabar ? "Para estas stories: " + d.que_grabar : "");
+  $("#drop").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+}
+async function loadPlan(){
+  plan = null; msg("#planMsg", "");
+  if (!current) { renderPlan(); return; }
+  const { data } = await sb.from("planes_semana").select("plan").eq("marca_id", current).eq("semana", semanaSel()).maybeSingle();
+  plan = data?.plan || null; renderPlan();
+}
+$("#planWeek").onchange = loadPlan;
+$("#planGo").onclick = async () => {
+  if (!brands[current]) return;
+  const btn = $("#planGo"); btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Pensando tu semana…';
+  msg("#planMsg", "");
+  try {
+    const r = await ia({ accion:"semana", marca_id: current, semana: semanaSel(), foco: $("#planFoco").value.trim() || undefined });
+    if (!Array.isArray(r?.dias) || !r.dias.length) throw { code: "fallo" };
+    plan = r;
+  } catch (e) {
+    if (e?.code === "sin_clave") { plan = planBase(); msg("#planMsg", "La IA todavía no está activada: te dejo la semana tipo con ideas de tu ficha."); }
+    else msg("#planMsg", IA_ERR[e?.code] || "No se ha podido hacer el plan. Vuelve a intentarlo.");
+  } finally { btn.disabled = false; renderPlan(); }
+};
+
+// ---------- resultado ----------
+function sel(map, val, on){
+  const s = document.createElement("select");
+  for (const [k, v] of Object.entries(map)) s.add(new Option(v, k));
+  s.value = val; s.onchange = () => on(s.value); return s;
+}
+async function renderResult(){
+  const strip = $("#strip"); strip.textContent = ""; live = [];
+  const has = !!seq?.stories?.length;
+  $("#resEmpty").hidden = has; $("#tweak").hidden = !has; $("#dlAll").hidden = !has;
+  $("#progBox").hidden = !(has && isAdmin && /^\d+$/.test(brands[current]?.metricool_blog_id || ""));
+  if (!has) return;
+  const b = brands[current]; await fontsReady(b);
+  seq.stories.forEach((s, i) => {
+    const wrap = document.createElement("div"); wrap.className = "story";
+    const cv = document.createElement("canvas"); cv.width = W; cv.height = H; cv.setAttribute("role","img"); cv.ariaLabel = "Story " + (i+1);
+    const warn = document.createElement("p"); warn.className = "hint";
+    const redraw = () => { warn.textContent = drawStory(cv, s, brands[current], photos) ? "El texto se sale de la zona segura: acórtalo o cámbialo de zona." : ""; };
+    live.push({ cv, s });
+    const ed = document.createElement("div"); ed.className = "ed";
+    const row = document.createElement("div"); row.className = "row";
+    { const d = document.createElement("button"); d.className = "btn sm"; d.textContent = "Guardar"; d.onclick = () => save(cv, i, d); row.append(d); }
+    const fotoMap = { "": "Fondo de color" }; photos.forEach((m, k) => fotoMap[k] = (m.tagName === "VIDEO" ? "Vídeo " : "Foto ") + (k+1));
+    const fs = sel(fotoMap, s.foto ?? "", v => { s.foto = v === "" ? null : +v; redraw(); }); fs.style.flex = "1";
+    const ps = sel(PAL_N, s.paleta, v => { s.paleta = v; redraw(); }); ps.style.flex = "1";
+    row.append(fs, ps);
+    const det = document.createElement("details"), sum = document.createElement("summary");
+    sum.textContent = "Cambiar textos y colocación"; det.append(sum);
+    const enf = document.createElement("div"); enf.className = "row";
+    const es = sel({ arriba:"Foto: ver arriba", centro:"Foto: ver centro", abajo:"Foto: ver abajo" }, s.enfoque || "centro", v => { s.enfoque = v; redraw(); }); es.style.flex = "1";
+    const os = document.createElement("input"); os.type = "range"; os.min = 0; os.max = .6; os.step = .05; os.value = s.oscurecer ?? .2; os.ariaLabel = "Oscurecer foto"; os.style.flex = "1";
+    os.oninput = () => { s.oscurecer = +os.value; redraw(); };
+    enf.append(es, os); det.append(enf);
+    s.bloques.forEach((bl, j) => {
+      const box = document.createElement("div"); box.className = "blk";
+      const ta = document.createElement("textarea"); ta.value = bl.texto; ta.ariaLabel = `Texto ${j+1} de la story ${i+1}`;
+      ta.oninput = () => { bl.texto = ta.value; redraw(); };
+      const r = document.createElement("div"); r.className = "row";
+      const del = document.createElement("button"); del.className = "btn sec sm"; del.textContent = "Quitar"; del.onclick = () => { s.bloques.splice(j,1); renderResult(); };
+      const sz = document.createElement("input"); sz.type = "range"; sz.min = .6; sz.max = 1.4; sz.step = .05; sz.value = bl.tam || 1; sz.ariaLabel = "Tamaño"; sz.style.flex = "1 1 100%";
+      sz.oninput = () => { bl.tam = +sz.value; redraw(); };
+      r.append(sel(ROL_N, bl.rol, v => { bl.rol = v; redraw(); }), sel(EST_N, bl.estilo, v => { bl.estilo = v; redraw(); }), sel(ZON_N, bl.zona, v => { bl.zona = v; redraw(); }), sz, del);
+      box.append(ta, r); det.append(box);
+    });
+    const add = document.createElement("button"); add.className = "btn sec sm"; add.style.marginTop = "8px"; add.textContent = "Añadir texto";
+    add.onclick = () => { s.bloques.push({ texto:"Nuevo texto", rol:"cuerpo", estilo:"libre", zona:"centro", tam:1 }); renderResult(); };
+    det.append(add);
+    ed.append(row, det);
+    if (s.sticker) { const st = document.createElement("p"); st.className = "stk"; st.textContent = "En Instagram añade: " + s.sticker; ed.prepend(st); }
+    wrap.append(cv, warn, ed); strip.append(wrap); redraw();
+  });
+  startLoop();
+}
+const DEMO = [{"foto": null, "paleta": "marca", "bloques": [{"texto": "«No sé qué subir hoy»", "rol": "pensamiento", "estilo": "libre", "zona": "arriba"}, {"texto": "Te pasa más de lo que crees.", "rol": "titulo", "estilo": "caja", "zona": "centro"}, {"texto": "Cuenta aquí qué tienes entre manos y te la montamos en un minuto.", "rol": "cuerpo", "estilo": "libre", "zona": "abajo"}]}, {"foto": null, "paleta": "clara", "bloques": [{"texto": "3 pasos", "rol": "destacado", "estilo": "libre", "zona": "arriba"}, {"texto": "1. Sube tus fotos\n2. Cuenta qué quieres decir\n3. Descarga y publica", "rol": "cuerpo", "estilo": "libre", "zona": "centro"}]}, {"foto": null, "paleta": "seria", "bloques": [{"texto": "Con tu voz y tus colores.", "rol": "pensamiento", "estilo": "libre", "zona": "centro"}, {"texto": "Escríbeme STORIES", "rol": "titulo", "estilo": "caja-invertida", "zona": "abajo"}]}];
+async function renderDemo(){
+  const b = brands[current], box = $("#demoStrip"); if (!b || !box) return;
+  await fontsReady(b); box.textContent = "";
+  const demo = JSON.parse(JSON.stringify(DEMO)); demo[2].bloques[1].texto = (b.cta || "Escríbeme por privado").split("·")[0].trim();
+  for (const s of demo) { const d = document.createElement("div"); d.className = "story"; const c = document.createElement("canvas"); c.width = W; c.height = H; drawStory(c, s, b, []); d.append(c); box.append(d); }
+}
+function rerenderAll(){ if (seq) renderResult(); else renderDemo(); }
+const toBlob = cv => new Promise(r => cv.toBlob(r, "image/png"));
+const slug = () => (brands[current]?.negocio || "story").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-");
+function bajar(blob, name){ const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+// ---------- vídeo: se graba la story con el vídeo de fondo y el texto encima ----------
+let live = [], loopOn = false, recording = false;
+function startLoop(){
+  if (loopOn) return; loopOn = true;
+  let last = 0;
+  const tick = t => {
+    const hay = live.some(x => x.s.foto != null && photos[x.s.foto]?.tagName === "VIDEO");
+    if (!hay) { loopOn = false; return; }
+    if (t - last > 80 && !document.hidden) {
+      last = t;
+      for (const x of live) if (x.cv.isConnected && x.s.foto != null && photos[x.s.foto]?.tagName === "VIDEO") drawStory(x.cv, x.s, brands[current], photos);
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+const usesVideo = s => s.foto != null && photos[s.foto]?.tagName === "VIDEO";
+function videoMime(){
+  for (const m of ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"])
+    if (window.MediaRecorder?.isTypeSupported?.(m)) return m;
+  return "";
+}
+async function grabar(s, onProgress){
+  const mime = videoMime(); if (!mime) throw new Error("sin_grabacion");
+  const src = photos[s.foto], v = document.createElement("video");
+  v.src = src.src; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto";
+  await new Promise((ok, ko) => { v.onloadeddata = ok; v.onerror = ko; v.load(); });
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const fotos = photos.slice(); fotos[s.foto] = v;
+  drawStory(cv, s, brands[current], fotos);
+  const stream = cv.captureStream(30);
+  let ac = null;
+  try {
+    ac = new (window.AudioContext || window.webkitAudioContext)(); await ac.resume();
+    const dest = ac.createMediaStreamDestination(); ac.createMediaElementSource(v).connect(dest);
+    dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+  } catch { v.muted = true; }
+  const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 8e6 }), parts = [];
+  rec.ondataavailable = e => { if (e.data.size) parts.push(e.data); };
+  const fin = Math.min(60, v.duration || 15);
+  const done = new Promise(r => rec.onstop = r);
+  v.currentTime = 0; await new Promise(r => { v.onseeked = r; setTimeout(r, 400); });
+  recording = true; rec.start(250); await v.play();
+  await new Promise(r => {
+    const step = () => {
+      drawStory(cv, s, brands[current], fotos);
+      onProgress?.(Math.min(fin, v.currentTime), fin);
+      if (v.ended || v.currentTime >= fin) return r();
+      requestAnimationFrame(step);
+    };
+    step();
+  });
+  v.pause(); rec.stop(); await done; recording = false;
+  try { ac?.close(); } catch {}
+  return { blob: new Blob(parts, { type: mime.split(";")[0] }), ext: mime.includes("mp4") ? "mp4" : "webm" };
+}
+async function storyFile(i, cv, onProgress){
+  const s = seq.stories[i], base = slug() + "-story-" + (i+1);
+  if (usesVideo(s)) { const { blob, ext } = await grabar(s, onProgress); return new File([blob], base + "." + ext, { type: blob.type }); }
+  return new File([await toBlob(cv)], base + ".png", { type: "image/png" });
+}
+// En el móvil abre «Compartir» para guardarla en Fotos o subirla directa a Instagram
+async function share(files){
+  if (navigator.canShare?.({ files }) && matchMedia("(pointer:coarse)").matches) {
+    try { await navigator.share({ files }); return true; } catch (e) { if (e?.name === "AbortError") return true; }
+  }
+  return false;
+}
+async function save(cv, i, btn){
+  const label = btn?.textContent;
+  try {
+    if (btn) btn.disabled = true;
+    const file = await storyFile(i, cv, (t, f) => { if (btn) btn.textContent = `Grabando ${Math.round(t)}/${Math.round(f)} s`; });
+    if (btn) { btn.textContent = label; btn.disabled = false; }
+    if (await share([file])) return;
+    bajar(file, file.name);
+  } catch { msg("#genMsg", "Este móvil no deja grabar el vídeo con el texto. Prueba desde otro navegador (Chrome o Safari actualizados)."); }
+  finally { if (btn) { btn.textContent = label; btn.disabled = false; } }
+}
+$("#dlAll").onclick = async () => {
+  const btn = $("#dlAll"), label = btn.textContent; btn.disabled = true;
+  try {
+    const cvs = [...document.querySelectorAll("#strip canvas")], files = [];
+    for (let i = 0; i < cvs.length; i++) files.push(await storyFile(i, cvs[i], (t, f) => { btn.textContent = `Grabando la ${i+1}: ${Math.round(t)}/${Math.round(f)} s`; }));
+    btn.textContent = label; btn.disabled = false;
+    if (await share(files)) return;
+    if (window.JSZip) { const z = new JSZip(); files.forEach(f => z.file(f.name, f)); bajar(await z.generateAsync({ type: "blob" }), slug() + "-stories.zip"); return; }
+    for (const f of files) bajar(f, f.name);
+  } catch { msg("#genMsg", "No se han podido guardar. Vuelve a intentarlo."); }
+  finally { btn.textContent = label; btn.disabled = false; }
+};
+
+// ---------- galería de fotos por marca ----------
+const galCache = {}; // path -> objectURL
+async function galFiles(marca){
+  const { data, error } = await sb.storage.from("galeria").list(marca, { limit: 100, sortBy: { column: "created_at", order: "desc" } });
+  if (error) return [];
+  return (data || []).filter(f => f.name && !f.name.startsWith(".")).map(f => marca + "/" + f.name);
+}
+async function galUrl(path, mini){
+  const key = path + (mini ? "#mini" : "");
+  if (galCache[key]) return galCache[key];
+  if (path.startsWith("drive:")) { const b = await driveBlob(path.slice(6), mini ? "mini" : ""); return b ? (galCache[key] = URL.createObjectURL(b)) : null; }
+  const { data, error } = await sb.storage.from("galeria").download(path);
+  if (error || !data) return null;
+  return galCache[path] = URL.createObjectURL(data);
+}
+// Fotos de la carpeta de Drive de la marca (las lista una tarea automática; la imagen llega por el servidor)
+async function driveFiles(marca){
+  const { data } = await sb.from("galeria_drive").select("file_id").eq("marca_id", marca).order("creada", { ascending: false }).limit(60);
+  return (data || []).map(r => "drive:" + r.file_id);
+}
+async function driveBlob(id, tam){
+  const { data: { session } } = await sb.auth.getSession();
+  const r = await fetch(SUPA_URL + "/functions/v1/foto-drive", { method:"POST", headers:{ "Content-Type":"application/json", apikey: SUPA_KEY, Authorization: "Bearer " + session?.access_token }, body: JSON.stringify({ file_id: id, tam }) });
+  if (!r.ok) return null;
+  return await r.blob();
+}
+async function renderGalPick(){
+  const box = $("#galPick"); if (!box) return;
+  const marca = current; box.textContent = "";
+  if (!marca) { $("#galBox").hidden = true; return; }
+  const files = [...await galFiles(marca), ...await driveFiles(marca)];
+  if (marca !== current) return;
+  $("#galBox").hidden = !files.length;
+  $("#galTitle").textContent = isAdmin ? "Fotos de la galería de esta marca" : "Fotos de tu sesión con Núria";
+  for (const path of files) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "pick"; b.setAttribute("aria-pressed", "false"); b.ariaLabel = "Usar esta foto";
+    const im = document.createElement("img"); im.alt = ""; b.append(im); box.append(b);
+    galUrl(path, true).then(u => { if (u) im.src = u; });
+    b.onclick = async () => {
+      if (b.getAttribute("aria-pressed") === "true") return;
+      if (photos.length >= 6) { msg("#genMsg", "Puedes usar hasta 6 fotos."); return; }
+      const u = await galUrl(path); if (!u) { msg("#genMsg", "No se ha podido abrir esa foto."); return; }
+      const blob = await (await fetch(u)).blob();
+      addFiles([new File([blob], path.split("/").pop().replace(":", "-"), { type: blob.type || "image/jpeg" })]);
+      b.setAttribute("aria-pressed", "true");
+    };
+  }
+}
+async function renderGalAdmin(){
+  const list = $("#galList"); list.textContent = "";
+  if (!editing) return;
+  const files = await galFiles(editing);
+  if (!files.length) { const p = document.createElement("p"); p.className = "hint"; p.textContent = "Aún no hay fotos."; list.append(p); return; }
+  for (const path of files) {
+    const fig = document.createElement("figure"), im = document.createElement("img"), x = document.createElement("button");
+    im.alt = ""; x.className = "x"; x.type = "button"; x.textContent = "×"; x.ariaLabel = "Borrar foto";
+    galUrl(path).then(u => { if (u) im.src = u; });
+    let armed = false;
+    x.onclick = async () => {
+      if (!armed) { armed = true; x.textContent = "?"; x.title = "Pulsa otra vez para borrarla"; setTimeout(() => { armed = false; x.textContent = "×"; }, 3000); return; }
+      const { error } = await sb.storage.from("galeria").remove([path]);
+      if (error) msg("#galMsg", "No se ha podido borrar."); else { delete galCache[path]; renderGalAdmin(); }
+    };
+    fig.append(im, x); list.append(fig);
+  }
+}
+// Reduce la foto a 2160 px de lado como máximo antes de subirla
+function reducir(file){
+  return new Promise((ok) => {
+    const img = new Image(), u = URL.createObjectURL(file);
+    img.onload = () => {
+      const s = Math.min(1, 2160 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      c.width = Math.round(img.width*s); c.height = Math.round(img.height*s);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(b => { URL.revokeObjectURL(u); ok(b); }, "image/jpeg", .9);
+    };
+    img.onerror = () => { URL.revokeObjectURL(u); ok(null); };
+    img.src = u;
+  });
+}
+$("#galUp").onclick = () => $("#galFile").click();
+$("#galFile").onchange = async e => {
+  const files = [...e.target.files].filter(f => f.type.startsWith("image/")); e.target.value = "";
+  if (!editing || !files.length) return;
+  let n = 0;
+  for (const f of files) {
+    msg("#galMsg", `Subiendo ${n+1} de ${files.length}…`);
+    const blob = await reducir(f); if (!blob) continue;
+    const { error } = await sb.storage.from("galeria").upload(`${editing}/${Date.now()}-${crypto.randomUUID().slice(0,8)}.jpg`, blob, { contentType: "image/jpeg" });
+    if (!error) n++;
+  }
+  msg("#galMsg", n === files.length ? `Listo: ${n} fotos subidas.` : `Se han subido ${n} de ${files.length}.`);
+  renderGalAdmin();
+};
+
+// ---------- programar en Metricool (solo Núria) ----------
+const PROG_ERR = { pasada:"Elige una hora con al menos 3 horas de margen.", fecha:"Elige día y hora.", sin_metricool:"Esta marca no tiene su número de Metricool en la ficha.", sin_acceso:"Esto solo puede usarlo Núria.", sin_sesion:"Se ha cerrado la sesión. Vuelve a entrar." };
+$("#progGo").onclick = async () => {
+  const fecha = $("#progFecha").value;
+  if (!fecha) { msg("#progMsg", PROG_ERR.fecha); return; }
+  if (seq?.stories?.some(usesVideo)) { msg("#progMsg", "Las stories con vídeo de momento no se programan: guárdalas y súbelas desde el móvil. Quita el vídeo si quieres programar estas."); return; }
+  const btn = $("#progGo"); btn.disabled = true; btn.textContent = "Preparando…";
+  try {
+    const cvs = [...document.querySelectorAll("#strip canvas")];
+    const imagenes = cvs.map(c => c.toDataURL("image/jpeg", .92));
+    const { data: { session } } = await sb.auth.getSession();
+    const r = await fetch(SUPA_URL + "/functions/v1/programar", { method:"POST", headers:{ "Content-Type":"application/json", apikey: SUPA_KEY, Authorization: "Bearer " + session?.access_token }, body: JSON.stringify({ marca_id: current, fecha: fecha.slice(0,16), imagenes }) });
+    const j = await r.json().catch(() => ({ error:"fallo" }));
+    if (j.error) { msg("#progMsg", PROG_ERR[j.error] || "No se ha podido programar. Vuelve a intentarlo."); return; }
+    const hora = fecha.slice(0,16).replace("T"," a las ");
+    if (j.ok) msg("#progMsg", j.cola ? `Listo: ${imagenes.length} stories en cola para el ${hora}. Pasarán a tu Metricool antes de esa hora.` : `Listo: ${imagenes.length} stories programadas en Metricool para el ${hora}.`);
+    else msg("#progMsg", "Alguna no se ha podido programar. Revísalo en Metricool.");
+  } catch { msg("#progMsg", "No se ha podido programar. Vuelve a intentarlo."); }
+  finally { btn.disabled = false; btn.textContent = "Programar"; }
+};
+
+// ---------- admin: clientas ----------
+async function renderClients(){
+  const list = $("#clist"); list.textContent = "";
+  const ids = Object.keys(brands).sort((a,b) => (brands[a].negocio||"").localeCompare(brands[b].negocio||""));
+  $("#clEmpty").hidden = !!ids.length;
+  for (const id of ids) {
+    const b = brands[id], btn = document.createElement("button"); btn.className = "cl"; btn.type = "button";
+    const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const info = document.createElement("div"), n = document.createElement("b"), h = document.createElement("span"), sw = document.createElement("div"), acc = document.createElement("div");
+    n.textContent = b.negocio || "Sin nombre"; h.textContent = b.handle || ""; h.className = "hint";
+    sw.className = "sw"; for (const k of ["principal","secundario","oscuro","claro"]) { const i = document.createElement("i"); i.style.background = b.colores?.[k] || "#ccc"; sw.append(i); }
+    const c = cuentas.filter(p => p.marca_id === id);
+    acc.className = "hint"; acc.textContent = c.length ? "Acceso: " + c.map(p => p.nombre || p.email).join(", ") : "Sin acceso todavía";
+    info.append(n, h, sw, acc); btn.append(cv, info);
+    btn.onclick = () => openFicha(id);
+    list.append(btn);
+    fontsReady(b).then(() => drawStory(cv, sampleFor(b, "marca"), b, []));
+  }
+}
+let editing = null, prevPal = "marca";
+for (const [k, v] of Object.entries(TITULOS)) $("#fTit").add(new Option(v[0], k));
+for (const [k, v] of Object.entries(TEXTOS)) $("#fTxt").add(new Option(v[0], k));
+const F = { negocio:"#fNegocio", handle:"#fHandle", sector:"#fSector", tono:"#fTono", palabras:"#fPalabras", evitar:"#fEvitar", ejemplos:"#fEjemplos", cta:"#fCta", notas:"#fNotas", ideas:"#fIdeas", fechas:"#fFechas", metricool_blog_id:"#fMetricool", drive_carpeta:"#fDrive", fuenteTitulo:"#fTit", fuenteTexto:"#fTxt" };
+const C = { principal:"#cPrin", secundario:"#cSec", oscuro:"#cOsc", claro:"#cCla" };
+function formBrand(){
+  const b = { colores:{} };
+  for (const [k, s] of Object.entries(F)) b[k] = $(s).value.trim();
+  for (const [k, s] of Object.entries(C)) b.colores[k] = $(s).value.toUpperCase();
+  return b;
+}
+function renderAccounts(){
+  const box = $("#accList"); box.textContent = "";
+  const list = cuentas.filter(p => p.marca_id === editing);
+  if (!list.length) { const p = document.createElement("p"); p.className = "hint"; p.textContent = "Esta marca aún no tiene acceso. Créalo abajo."; box.append(p); return; }
+  for (const p of list) {
+    const row = document.createElement("div"); row.className = "row"; row.style.cssText = "justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0";
+    const who = document.createElement("div"); const nm = document.createElement("b"); nm.textContent = p.nombre || p.email; const em = document.createElement("div"); em.className = "hint"; em.style.marginTop = "0"; em.textContent = p.email + (p.activa ? "" : " · pausada");
+    who.append(nm, em);
+    const acts = document.createElement("div"); acts.className = "row";
+    const pw = document.createElement("button"); pw.className = "btn sec sm"; pw.type = "button"; pw.textContent = "Nueva contraseña";
+    pw.onclick = async () => { const np = genPass(); try { await adminCall({ accion:"password", id:p.id, password:np }); msg("#aMsg", `Nueva contraseña de ${p.nombre || p.email}: ${np}`); } catch { msg("#aMsg", "No se ha podido cambiar."); } };
+    const pa = document.createElement("button"); pa.className = "btn sec sm"; pa.type = "button"; pa.textContent = p.activa ? "Pausar" : "Activar";
+    pa.onclick = async () => { const { error } = await sb.from("perfiles").update({ activa: !p.activa }).eq("id", p.id); if (!error) { p.activa = !p.activa; renderAccounts(); renderClients(); } };
+    const del = document.createElement("button"); del.className = "btn sec sm"; del.type = "button"; del.textContent = "Quitar acceso"; let armed = false;
+    del.onclick = async () => { if (!armed) { armed = true; del.textContent = "¿Seguro? Pulsa otra vez"; setTimeout(() => { armed = false; del.textContent = "Quitar acceso"; }, 4000); return; }
+      try { await adminCall({ accion:"borrar", id:p.id }); cuentas = cuentas.filter(x => x.id !== p.id); renderAccounts(); renderClients(); msg("#aMsg", "Acceso quitado."); } catch { msg("#aMsg", "No se ha podido quitar."); } };
+    acts.append(pw, pa, del); row.append(who, acts); box.append(row);
+  }
+}
+function genPass(){ const w = ["story","marca","reel","luz","foto","cafe","rosa","sol"]; const a = crypto.getRandomValues(new Uint32Array(3)); return w[a[0]%w.length] + "-" + w[a[1]%w.length] + "-" + (1000 + a[2]%9000); }
+function openFicha(id){
+  editing = id; const b = id ? brands[id] : null;
+  $("#fTitle").textContent = b ? (b.negocio || "Clienta") : "Nueva clienta";
+  const def = { fuenteTitulo:"classic", fuenteTexto:"literature" };
+  for (const [k, s] of Object.entries(F)) $(s).value = b?.[k] ?? def[k] ?? "";
+  const dc = { principal:"#9E182B", secundario:"#F2AFBC", oscuro:"#1D1416", claro:"#FDEEF0" };
+  for (const [k, s] of Object.entries(C)) $(s).value = (b?.colores?.[k] || dc[k]).toLowerCase();
+  $("#fDel").hidden = !id; $("#accBox").hidden = !id; $("#galAdmin").hidden = !id; msg("#galMsg", ""); renderGalAdmin(); msg("#fMsg", ""); msg("#aMsg", "");
+  $("#aNombre").value = ""; $("#aEmail").value = ""; $("#aPass").value = genPass();
+  if (id) renderAccounts();
+  show("vFicha"); window.scrollTo(0,0); drawFicha();
+}
+async function drawFicha(){ const b = formBrand(); await fontsReady(b); drawStory($("#fPrev"), sampleFor(b, prevPal), b, []); }
+chips("#fPal", Object.entries(PAL_N), () => prevPal, v => { prevPal = v; drawFicha(); });
+for (const s of [...Object.values(C), "#fTit", "#fTxt", "#fNegocio"]) $(s).addEventListener("input", drawFicha);
+$("#aGen").onclick = () => { $("#aPass").value = genPass(); };
+$("#aCreate").onclick = async () => {
+  const email = $("#aEmail").value.trim(), password = $("#aPass").value.trim(), nombre = $("#aNombre").value.trim();
+  if (!email) { msg("#aMsg", "Pon su email."); return; }
+  if (password.length < 8) { msg("#aMsg", "La contraseña necesita al menos 8 caracteres."); return; }
+  $("#aCreate").disabled = true;
+  try {
+    await adminCall({ accion:"crear", email, password, nombre, marca_id: editing });
+    const { data } = await sb.from("perfiles").select("*").eq("rol","clienta"); cuentas = data || [];
+    renderAccounts(); renderClients();
+    msg("#aMsg", `Listo. Pásale esto a ${nombre || email}: entra en ${location.origin + location.pathname} con ${email} y la contraseña ${password}`);
+    $("#aNombre").value = ""; $("#aEmail").value = ""; $("#aPass").value = genPass();
+  } catch (e) { msg("#aMsg", e.code === "existe" ? "Ese email ya tiene cuenta." : e.code === "email" ? "Ese email no es válido." : "No se ha podido crear el acceso."); }
+  finally { $("#aCreate").disabled = false; }
+};
+$("#fAuto").onclick = async () => {
+  const src = $("#fFuente").value.trim();
+  if (!src) { msg("#fAutoMsg", "Pega primero algún texto suyo."); return; }
+  const btn = $("#fAuto"); btn.disabled = true; btn.textContent = "Leyendo sus textos…";
+  try {
+    const r = await ia({ accion:"rellenar", textos: src });
+    const map = { negocio:"#fNegocio", handle:"#fHandle", sector:"#fSector", tono:"#fTono", palabras:"#fPalabras", evitar:"#fEvitar", ejemplos:"#fEjemplos", cta:"#fCta" };
+    let n = 0;
+    for (const [k, sel] of Object.entries(map)) { const v = typeof r?.[k] === "string" ? r[k].trim() : ""; if (v && (!$(sel).value.trim() || !["negocio","handle"].includes(k))) { $(sel).value = v; n++; } }
+    msg("#fAutoMsg", n ? "Listo. Revisa los campos y guarda." : "No he sacado nada claro: prueba con más textos.");
+    drawFicha();
+  } catch (e) { msg("#fAutoMsg", IA_ERR[e?.code] || "No ha funcionado. Vuelve a intentarlo."); }
+  finally { btn.disabled = false; btn.textContent = "Rellenar"; }
+};
+$("#newClient").onclick = () => openFicha(null);
+$("#fBack").onclick = () => show("vClientas");
+$("#fSave").onclick = async () => {
+  const b = formBrand();
+  if (!b.negocio) { msg("#fMsg", "Ponle al menos el nombre del negocio."); return; }
+  $("#fSave").disabled = true;
+  try {
+    const row = { ...toDb(b), actualizada: new Date().toISOString() };
+    const q = editing ? sb.from("marcas").update(row).eq("id", editing).select().single() : sb.from("marcas").insert(row).select().single();
+    const { data, error } = await q; if (error) throw error;
+    brands[data.id] = fromDb(data); editing = data.id; current = data.id;
+    fillBrandSel(); renderClients();
+    $("#fDel").hidden = false; $("#accBox").hidden = false; $("#galAdmin").hidden = false; renderAccounts(); renderGalAdmin();
+    msg("#fMsg", "Marca guardada.");
+  } catch { msg("#fMsg", "No se ha podido guardar. Vuelve a intentarlo."); }
+  finally { $("#fSave").disabled = false; }
+};
+let delArmed = false;
+$("#fDel").onclick = async () => {
+  if (!delArmed) { delArmed = true; $("#fDel").textContent = "Pulsa otra vez para borrarla"; setTimeout(() => { delArmed = false; $("#fDel").textContent = "Borrar marca"; }, 4000); return; }
+  const { error } = await sb.from("marcas").delete().eq("id", editing);
+  if (error) { msg("#fMsg", "No se ha podido borrar."); return; }
+  delete brands[editing]; fillBrandSel(); renderClients(); show("vClientas");
+};
+
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => show(b.dataset.v === "crear" ? "vCrear" : "vClientas"));
+boot();
+}
+</script>
+<script src="lib/jszip.min.js"></script>
+</body>
+</html>
