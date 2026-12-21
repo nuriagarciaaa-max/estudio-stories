@@ -419,7 +419,7 @@ function drawStory(cv, s, brand, photos){
     const m = bl.map(b => {
       const f = fontFor(brand, b.rol, (b.tam || 1) * (img ? 1 : 1.2)); ctx.font = f.css;
       const box = (b.estilo || "caja") !== "libre";
-      const lines = wrapLines(ctx, b.texto || "", box && b.rol !== "titulo" && b.rol !== "destacado" ? Math.round(W*.6) : W - 2*SIDE - 80);
+      const lines = wrapLines(ctx, b.texto || "", box && b.rol !== "titulo" && b.rol !== "destacado" ? Math.round(W*.6) : W - 2*SIDE);
       const lh = f.size * f.lh;
       return { b, f, lines, lh, h: lh*lines.length + (box ? 40 : 0) };
     });
@@ -440,7 +440,7 @@ function paintBlock(ctx, {b, f, lines, lh}, y, pal, plain){
   // sobre fondo liso, una caja del mismo color que el fondo no se vería
   if (bg && plain && bg.toUpperCase() === plain.toUpperCase()) { bg = pal.acento; fg = plain; }
   ctx.font = f.css; ctx.textBaseline = "top"; ctx.textAlign = "left";
-  const padX = 58, padY = 24;
+  const padX = b.rol === "titulo" || b.rol === "destacado" ? 32 : 66, padY = 24;
   // como en Instagram: un solo bloque rectangular con esquinas suaves para todo el texto
   if (bg) {
     const maxW = Math.max(...lines.map(l => ctx.measureText(l).width));
