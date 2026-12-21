@@ -595,7 +595,7 @@ function applyBrand(){
   const b = brands[current]; if (!b) return;
   document.documentElement.style.setProperty("--acc", b.colores?.principal || "#9E182B");
   if (!isAdmin) { $("#appTitle").textContent = "Stories de " + (b.negocio || "tu marca"); }
-  rerenderAll(); renderGalPick(); loadPlan(); estadoIA();
+  msg("#grabarHint", ""); rerenderAll(); renderGalPick(); loadPlan(); estadoIA();
 }
 let iaOk = null;
 async function estadoIA(){
@@ -784,6 +784,7 @@ function showIdeas(list){
 }
 $("#ideasBtn").onclick = async () => {
   if (!brands[current]) return;
+  msg("#grabarHint", "");
   const btn = $("#ideasBtn"), label = btn.textContent;
   btn.disabled = true; btn.innerHTML = '<span class="spin" style="border-color:#9993;border-top-color:currentColor"></span>Pensando…';
   try {
