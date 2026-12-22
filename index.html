@@ -88,6 +88,12 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
 .day.hecho{opacity:.6}
 .day .acts{margin-top:auto;padding-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .day label.chk{margin:0;font-weight:500;font-size:14px;display:flex;gap:6px;align-items:center}
+.hoy{border:2px solid var(--acc)}
+.hoy .tag{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--acc)}
+.hoy h3{margin:4px 0 6px}
+.hoy .meta{font-size:14px;margin-top:4px}
+.cvbox{position:relative}
+.stkhint{position:absolute;left:50%;transform:translateX(-50%);width:56%;border:2px dashed #fff;border-radius:14px;background:rgba(0,0,0,.28);color:#fff;font-size:12px;line-height:1.3;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;box-sizing:border-box;pointer-events:none;text-shadow:0 1px 3px #0008}
 .stk{font-size:14px;margin:8px 0 0;padding:8px 10px;border-radius:10px;border:1px dashed var(--acc)}
 .thumbs .vid{position:absolute;left:4px;bottom:4px;background:#000a;color:#fff;font-size:11px;border-radius:6px;padding:0 5px}
 [hidden]{display:none!important}
@@ -137,6 +143,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
 
   <!-- Generador -->
   <section id="vCrear" hidden>
+    <div class="card hoy" id="hoyCard" hidden></div>
     <div class="card" id="planCard">
       <div class="row" style="justify-content:space-between">
         <h3 id="planTitle">Tu semana de stories</h3>
@@ -359,7 +366,7 @@ const ROLES = {
 const ROL_N = { titulo:"Letra: título", destacado:"Letra: grande", cuerpo:"Letra: texto", pensamiento:"Letra: cursiva", pequeno:"Letra: pequeña" };
 const EST_N = { caja:"Con fondo", "caja-invertida":"Con fondo claro", libre:"Sin fondo" };
 const ZON_N = { arriba:"Va arriba", centro:"Va en el centro", abajo:"Va abajo" };
-const PAL_N = { marca:"Marca", seria:"Seria", clara:"Clara" };
+const PAL_N = { marca:"Colores de tu marca", seria:"Colores oscuros", clara:"Colores claros" };
 const GOALS = ["Vender", "Enseñar algo", "Conectar", "Detrás de cámaras", "Mi día a día", "Anunciar una novedad"];
 
 function palettes(c){
@@ -461,6 +468,7 @@ function franjas(img){
 
 // Pinta una story (mismas reglas que el motor del editor de Núria)
 function drawStory(cv, s, brand, photos){
+  const textos = []; cv._txt = textos; cv._foto = null;
   const ctx = cv.getContext("2d"), pals = palettes(brand.colores);
   let pal = pals[s.paleta] || pals.marca;
   ctx.clearRect(0,0,W,H);
@@ -512,7 +520,7 @@ function drawStory(cv, s, brand, photos){
   }
   // sobre foto, como en tus destacadas: todo en cajas, alineado a la izquierda y pegadas unas a otras
   const izq = sobreFoto && s.alinear !== "centro";
-  if (comp === "marco" || comp === "mini") pal = { ...pal, texto: brand.colores?.oscuro || "#222222", acento: brand.colores?.principal || pal.acento, sobre: brand.colores?.claro || "#FFFFFF" };
+  if (comp === "marco" || comp === "mini") pal = { ...pal, texto: brand.colores?.oscuro || "#222222", acento: brand.colores?.principal || pal.acento, sobre: s.paleta === "clara" ? pal.sobre : (brand.colores?.claro || "#FFFFFF") };
   const medir = bl => bl.map(b => {
     let est = b.estilo || "caja";
     if (sobreFoto && est === "libre" && b.rol !== "pequeno") est = "velo";
@@ -536,7 +544,7 @@ function drawStory(cv, s, brand, photos){
     return { b: { ...b, estilo: est }, f, lines, lh, box, pad, w, h: lh*lines.length + (box ? 40 : 0) };
   });
   const alto = m => m.reduce((a, x, i) => a + x.h + (i ? (x.box && m[i-1].box ? 4 : 30) : 0), 0);
-  const pintar = (m, y, bx) => { m.forEach((x, i) => { if (i) y += x.box && m[i-1].box ? 4 : 30; paintBlock(ctx, x, y + 8, pal, sobreFoto ? null : fondo, bx ?? (izq ? 60 : null)); y += x.h; }); };
+  const pintar = (m, y, bx) => { const y0 = y; m.forEach((x, i) => { if (i) y += x.box && m[i-1].box ? 4 : 30; paintBlock(ctx, x, y + 8, pal, sobreFoto ? null : fondo, bx ?? (izq ? 60 : null)); y += x.h; }); textos.push([y0, y + 16]); };
   let warn = false;
   if (comp === "marco" || comp === "mini") {
     // texto arriba, la captura en medio (sin girar) y texto abajo, todo centrado en la zona segura
@@ -547,7 +555,7 @@ function drawStory(cv, s, brand, photos){
     // «Tamaño de la foto»: parte del tamaño que cabe entre los textos y lo multiplica (0,6× a 1,6×), también en capturas largas
     const tam = s.fotoTam || 1;
     let w = comp === "mini" ? 600 : 820, h = w * ih / iw;
-    if (h > Math.max(480, libre + 160)) { h = Math.max(480, libre + 160); w = h * iw / ih; }
+    if (h > Math.max(380, libre)) { h = Math.max(380, libre); w = h * iw / ih; }
     w *= tam; h *= tam;
     const maxH = H - 80 - hA - hB - (hA ? sep : 0) - (hB ? sep : 0);
     if (w > W - 40) { h *= (W - 40) / w; w = W - 40; }
@@ -559,9 +567,10 @@ function drawStory(cv, s, brand, photos){
     ctx.save(); ctx.shadowColor = "rgba(0,0,0,.18)"; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10;
     ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.roundRect((W - w)/2, y, w, h, 14); ctx.fill(); ctx.restore();
     ctx.save(); ctx.beginPath(); ctx.roundRect((W - w)/2, y, w, h, 14); ctx.clip(); cover(ctx, img, (W - w)/2, y, w, h, enf, 0); ctx.restore();
+    cv._foto = [y, y + h];
     y += h + sep;
     if (mB.length) pintar(mB, y);
-    if (total > zona + 20 && tam <= 1) warn = true;
+    if (hA + hB + (hA ? sep : 0) + (hB ? sep : 0) + 380 > zona + 20) warn = true;
     return warn;
   }
   // NUNCA encima de una cara: si el texto la pisa, se busca el hueco libre más cercano (arriba/abajo, o al otro lado)
@@ -639,7 +648,7 @@ const sb = window.supabase.createClient(SUPA_URL, SUPA_KEY);
 let isAdmin = false, perfil = null;
 let brands = {};          // id -> marca
 // Versión: si se publica una nueva, la página se actualiza (o avisa si estás a medias)
-const BUILD = "v20261221-2";
+const BUILD = "v20261222-1";
 async function mirarVersion(){
   try {
     const t = await (await fetch(location.pathname + "?nc=" + Date.now(), { cache: "no-store" })).text();
@@ -775,11 +784,60 @@ function fillBrandSel(){
   current = ids.includes(keep) ? keep : ids[0] || null;
   if (current) { sel.value = current; applyBrand(); }
 }
+// ---------- tus últimas stories: se guardan en este móvil u ordenador y vuelven al recargar ----------
+const idb = (() => {
+  let p;
+  const open = () => p ||= new Promise((res, rej) => { const r = indexedDB.open("estudio", 1); r.onupgradeneeded = () => r.result.createObjectStore("ultimas"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  const tx = async (mode, fn) => { const db = await open(); return new Promise((res, rej) => { const t = db.transaction("ultimas", mode); const r = fn(t.objectStore("ultimas")); t.oncomplete = () => res(r?.result); t.onerror = () => rej(t.error); }); };
+  return { get: k => tx("readonly", st => st.get(k)), set: (k, v) => tx("readwrite", st => st.put(v, k)) };
+})();
+const ultKey = () => `ult:${perfil?.id || ""}:${current}`;
+let guardarT = null, restaurando = false;
+function guardarLuego(){ if (restaurando || !seq?.stories?.length || !current) return; clearTimeout(guardarT); guardarT = setTimeout(guardarUltimas, 1200); }
+async function guardarUltimas(){
+  try {
+    const media = [];
+    for (const el of photos) {
+      if (el._file && el._file.size < 60e6) media.push({ blob: el._file, type: el._file.type, name: el._file.name || "foto" });
+      else if (el.tagName !== "VIDEO") { const c = document.createElement("canvas"); c.width = el.naturalWidth || el.width; c.height = el.naturalHeight || el.height; c.getContext("2d").drawImage(el, 0, 0); media.push({ blob: await blobFromCanvas(c), type: "image/jpeg", name: "foto.jpg" }); }
+      else media.push(null);
+    }
+    await idb.set(ultKey(), { seq: JSON.parse(JSON.stringify(seq)), idea: lastIdea || $("#idea").value, goal, count, media, fecha: Date.now() });
+  } catch {}
+}
+function cargarMedia(m){
+  return new Promise(res => {
+    if (!m) { const c = document.createElement("canvas"); c.width = 900; c.height = 1600; const x = c.getContext("2d"); x.fillStyle = "#ddd"; x.fillRect(0, 0, 900, 1600); const im = new Image(); im.onload = () => res(im); im.src = c.toDataURL("image/png"); return; }
+    const f = new File([m.blob], m.name, { type: m.type }), url = URL.createObjectURL(f);
+    if (m.type.startsWith("video/")) {
+      const v = document.createElement("video"); v._file = f; v.muted = true; v.loop = true; v.playsInline = true; v.preload = "auto"; v.setAttribute("playsinline", ""); v.setAttribute("muted", "");
+      v.onloadeddata = () => { v.onloadeddata = null; v.currentTime = Math.min(.5, (v.duration || 1) / 2); };
+      v.onseeked = () => { v.onseeked = null; v.play().catch(() => {}); res(v); };
+      v.onerror = () => res(null); v.src = url; v.load();
+    } else { const im = new Image(); im._file = f; im.onload = () => res(im); im.onerror = () => res(null); im.src = url; }
+  });
+}
+async function restaurarUltimas(){
+  if (seq || photos.length || !current) return;
+  const marca = current;
+  let d; try { d = await idb.get(ultKey()); } catch { return; }
+  if (!d?.seq?.stories?.length || seq || photos.length || marca !== current) return;
+  restaurando = true;
+  try {
+    for (const m of d.media || []) { const el = await cargarMedia(m); if (el) addMedia(el); }
+    seq = d.seq; lastIdea = d.idea || ""; $("#idea").value = lastIdea;
+    if (GOALS.includes(d.goal)) { goal = d.goal; chips("#goals", GOALS.map(g => [g,g]), () => goal, v => goal = v); }
+    if (d.count) { count = d.count; chips("#counts", [1,2,3,4,5,6,7,8,9,10].map(k => [k, String(k)]), () => count, v => count = v); }
+    await renderResult();
+    const f = new Date(d.fecha || Date.now());
+    msg("#genMsg", `Te he recuperado tus últimas stories (${f.toLocaleDateString("es-ES", { day: "numeric", month: "long" })}, ${f.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}).`);
+  } finally { restaurando = false; }
+}
 function applyBrand(){
   const b = brands[current]; if (!b) return;
   document.documentElement.style.setProperty("--acc", b.colores?.principal || "#9E182B");
   if (!isAdmin) { $("#appTitle").textContent = "Stories de " + (b.negocio || "tu marca"); }
-  msg("#grabarHint", ""); rerenderAll(); renderGalPick(); loadPlan(); estadoIA();
+  msg("#grabarHint", ""); rerenderAll(); renderGalPick(); loadPlan(); estadoIA(); restaurarUltimas();
 }
 let iaOk = null;
 async function estadoIA(){
@@ -830,13 +888,13 @@ function addFiles(files){
   for (const f of [...files].filter(f => /^(image|video)\//.test(f.type)).slice(0, 6 - photos.length)) {
     const url = URL.createObjectURL(f);
     if (f.type.startsWith("video/")) {
-      const v = document.createElement("video");
+      const v = document.createElement("video"); v._file = f;
       v.muted = true; v.loop = true; v.playsInline = true; v.preload = "auto"; v.setAttribute("playsinline", ""); v.setAttribute("muted", "");
       v.onloadeddata = () => { v.onloadeddata = null; v.currentTime = Math.min(.5, (v.duration || 1) / 2); };
       v.onseeked = () => { v.onseeked = null; addMedia(v); v.play().catch(() => {}); if (v.duration > 60) msg("#genMsg", "Ese vídeo dura más de 60 segundos: en la story se cortará al minuto."); };
       v.src = url; v.load();
     } else {
-      const img = new Image(); img.onload = () => addMedia(img); img.src = url;
+      const img = new Image(); img._file = f; img.onload = () => addMedia(img); img.src = url;
     }
   }
 }
@@ -982,6 +1040,7 @@ async function generate(change){
     $("#result").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     if (seq.consejo) msg("#genMsg", "💡 " + seq.consejo);
     if (!change && seq?.stories?.length) trasCrear(lastIdea, seq.stories);
+    guardarUltimas();
   } catch (e) {
     if (e?.code === "sin_clave" && !change) { seq = fallbackSeq(lastIdea, count); await renderResult(); msg("#genMsg", "La IA todavía no está activada: te las he montado con tu texto tal cual."); }
     else msg("#genMsg", IA_ERR[e?.code] || "No se han podido crear. Vuelve a intentarlo.");
@@ -1093,7 +1152,35 @@ function planBase(){
     return { dia: DIAS[i], tipo, objetivo, titulo, idea: usar ? p.idea : idea, que_grabar: "", formato, stories, sticker, cta: ["Vender","Palabra clave","Preguntas"].includes(tipo) ? (b?.cta || "").split("·")[0].trim() : "" };
   }) };
 }
+function renderHoy(){
+  const box = $("#hoyCard"); if (!box) return;
+  box.textContent = "";
+  if ((+$("#planWeek").value || 0) !== 0) { box.hidden = true; return; }
+  const i = (new Date().getDay() + 6) % 7, d = plan?.dias?.[i];
+  box.hidden = false;
+  const tag = document.createElement("div"); tag.className = "tag";
+  const fecha = new Date(); tag.textContent = "Hoy toca · " + DIAS[i] + " " + fecha.getDate();
+  if (!d) {
+    const h = document.createElement("h3"); h.textContent = "Aún no tienes el plan de esta semana";
+    const p = document.createElement("p"); p.className = "hint"; p.textContent = "Hazlo en un minuto y cada día sabrás qué subir.";
+    const b = document.createElement("button"); b.className = "btn"; b.type = "button"; b.textContent = "Planificar mi semana"; b.onclick = () => $("#planGo").click();
+    box.append(tag, h, p, b); return;
+  }
+  const hecho = !!localStorage.getItem(hechoKey(i));
+  const h = document.createElement("h3"); h.textContent = (hecho ? "✓ " : "") + d.titulo;
+  const p = document.createElement("p"); p.style.margin = "0 0 6px"; p.textContent = d.idea;
+  box.append(tag, h, p);
+  const meta = (k, v) => { if (!v) return; const m = document.createElement("div"); m.className = "meta"; const b = document.createElement("b"); b.textContent = k + ": "; m.append(b, v); box.append(m); };
+  meta("Graba", d.que_grabar); meta("Sticker", d.sticker);
+  const row = document.createElement("div"); row.className = "row"; row.style.marginTop = "12px";
+  const go = document.createElement("button"); go.className = "btn"; go.type = "button"; go.textContent = hecho ? "Hacer otras de hoy" : "Hacer las de hoy";
+  go.onclick = () => usarDia(d, i);
+  const ver = document.createElement("button"); ver.className = "btn sec sm"; ver.type = "button"; ver.textContent = "Ver toda la semana";
+  ver.onclick = () => $("#planCard").scrollIntoView({ behavior: "smooth", block: "start" });
+  row.append(go, ver); box.append(row);
+}
 function renderPlan(){
+  renderHoy();
   const box = $("#week"); box.textContent = "";
   $("#planResumen").hidden = !plan?.resumen; $("#planResumen").textContent = plan?.resumen || "";
   $("#planGo").textContent = plan ? "Rehacer el plan" : "Planificar mi semana";
@@ -1130,7 +1217,7 @@ function renderPlan(){
     otra.onclick = () => { caja.hidden = !caja.hidden; if (!caja.hidden) ta.focus(); };
     caja.append(ta, ok);
     const lab = document.createElement("label"); lab.className = "chk"; const ck = document.createElement("input"); ck.type = "checkbox"; ck.checked = card.classList.contains("hecho");
-    ck.onchange = () => { if (ck.checked) localStorage.setItem(hechoKey(i), "1"); else localStorage.removeItem(hechoKey(i)); card.classList.toggle("hecho", ck.checked); };
+    ck.onchange = () => { if (ck.checked) localStorage.setItem(hechoKey(i), "1"); else localStorage.removeItem(hechoKey(i)); card.classList.toggle("hecho", ck.checked); renderHoy(); };
     lab.append(ck, "Hecho"); acts.append(go, otra, lab); card.append(acts, caja);
     box.append(card);
   });
@@ -1174,69 +1261,127 @@ function sel(map, val, on){
   for (const [k, v] of Object.entries(map)) s.add(new Option(v, k));
   s.value = val; s.onchange = () => on(s.value); return s;
 }
+const puedeCompartir = () => matchMedia("(pointer:coarse)").matches && !!navigator.canShare?.({ files: [new File(["x"], "a.png", { type: "image/png" })] });
+// Diseños que va probando «Cambiar diseño»: composición + colores
+function disenos(s){
+  const n = photos.length, out = [];
+  const comps = s.foto == null ? ["completa"] : ["completa", "marco", "mini", ...(n >= 2 ? ["dos", "antes-despues"] : []), ...(n >= 3 ? ["tres"] : [])];
+  for (const c of comps) for (const p of ["marca", "seria", "clara"]) out.push([c, p]);
+  return out;
+}
+function ponerComposicion(s, v){
+  s.composicion = v;
+  const n = COMP_FOTOS[v] || 1, base = s.foto ?? 0;
+  if (photos.length) { s.foto = s.foto ?? 0; const f = (s.fotos || []).filter(k => k < photos.length); for (let k = 0; f.length < n && k < photos.length; k++) { const c = (base + k) % photos.length; if (!f.includes(c)) f.push(c); } s.fotos = f.slice(0, Math.max(n, 1)); s.fotos[0] = s.foto; }
+}
+// Hueco libre para el sticker (en la vista previa; no sale en la imagen)
+function huecoSticker(cv, s){
+  const alto = 230, ini = TOP + 10, fin = H - BOT - 10;
+  const buscar = (ocup) => {
+    const o = ocup.slice().sort((a, b) => a[0] - b[0]); let y = ini, mejor = null;
+    for (const [a, b] of [...o, [fin, fin]]) { const gap = Math.min(a, fin) - y; if (gap >= alto && (!mejor || gap > mejor[1] - mejor[0])) mejor = [y, Math.min(a, fin)]; y = Math.max(y, b); }
+    return mejor;
+  };
+  const g = buscar([...(cv._txt || []), ...(cv._foto ? [cv._foto] : [])]) || buscar(cv._txt || []);
+  if (!g) return null;
+  const c = (g[0] + g[1]) / 2; return [c - alto / 2, alto];
+}
+function buildStory(s, i){
+  const wrap = document.createElement("div"); wrap.className = "story";
+  const box = document.createElement("div"); box.className = "cvbox";
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H; cv.setAttribute("role","img"); cv.ariaLabel = "Story " + (i+1);
+  const hint = document.createElement("div"); hint.className = "stkhint"; hint.hidden = true;
+  box.append(cv, hint);
+  const warn = document.createElement("p"); warn.className = "hint";
+  const rehacer = () => { const nuevo = buildStory(s, i); wrap.replaceWith(nuevo); };
+  const pintarSticker = () => {
+    if (!s.sticker) { hint.hidden = true; return; }
+    const h = huecoSticker(cv, s); if (!h) { hint.hidden = true; return; }
+    hint.hidden = false; hint.style.top = (h[0] / H * 100) + "%"; hint.style.height = (h[1] / H * 100) + "%";
+    hint.textContent = "Aquí tu sticker: " + s.sticker.replace(/^[^:]+:\s*/, "");
+  };
+  const redraw = () => {
+    let w = drawStory(cv, s, brands[current], photos);
+    // la primera vez, si algo se sale de la zona segura, se arregla sola encogiendo un poco la letra
+    if (w && !s._ajustada) { for (let n = 0; w && n < 6; n++) { s.bloques.forEach(b => b.tam = Math.max(.6, (b.tam || 1) * .93)); w = drawStory(cv, s, brands[current], photos); } }
+    s._ajustada = true;
+    warn.textContent = w ? "Un texto queda muy cerca del borde y Instagram podría taparlo: acórtalo un poco." : "";
+    pintarSticker(); guardarLuego();
+  };
+  live[i] = { cv, s };
+  const ed = document.createElement("div"); ed.className = "ed";
+  const row = document.createElement("div"); row.className = "row";
+  const sv = document.createElement("button"); sv.className = "btn sm"; sv.textContent = puedeCompartir() ? "Subir a Instagram" : "Descargar"; sv.onclick = () => save(cv, i, sv);
+  const dz = document.createElement("button"); dz.className = "btn sec sm"; dz.type = "button"; dz.textContent = "Cambiar diseño";
+  dz.onclick = () => { const l = disenos(s); let k = l.findIndex(([c, p]) => c === (s.composicion || "completa") && p === s.paleta); const [c, p] = l[(k + 1) % l.length]; ponerComposicion(s, c); s.paleta = p; rehacer(); };
+  row.append(sv, dz);
+  const fotoMap = { "": "Sin foto (fondo de color)" }; photos.forEach((m, k) => fotoMap[k] = (m.tagName === "VIDEO" ? "Vídeo " : "Foto ") + (k+1));
+  const fs = sel(fotoMap, s.foto ?? "", v => { s.foto = v === "" ? null : +v; if (s.foto == null) s.fotos = []; else { s.fotos = (s.fotos || []).slice(); s.fotos[0] = s.foto; } s.recorte = null; rehacer(); }); fs.style.flex = "1 1 100%"; fs.ariaLabel = "Cambiar foto";
+  row.append(fs);
+  if (s.foto != null) {
+    const ft = document.createElement("label"); ft.className = "hint"; ft.style.cssText = "flex:1 1 100%;display:flex;align-items:center;gap:8px;margin:0";
+    const ftr = document.createElement("input"); ftr.type = "range"; ftr.min = .6; ftr.max = 2.2; ftr.step = .05; ftr.value = s.fotoTam || 1; ftr.style.flex = "1";
+    ftr.oninput = () => { s.fotoTam = +ftr.value; redraw(); };
+    ft.append("Tamaño de la foto", ftr);
+    const rb = document.createElement("button"); rb.className = "btn sec sm"; rb.textContent = s.recorte ? "Recortar ✓" : "Recortar foto";
+    rb.onclick = () => { const im = mediaOf(photos[s.foto]); if (im) editarRecorte(im, s.recorte, r => { s.recorte = r; rb.textContent = r ? "Recortar ✓" : "Recortar foto"; redraw(); }); };
+    row.append(ft, rb);
+  }
+  // Editar textos
+  const det = document.createElement("details"), sum = document.createElement("summary");
+  sum.textContent = "Editar textos"; det.append(sum);
+  const enMarco = (s.composicion === "marco" || s.composicion === "mini") && s.foto != null;
+  s.bloques.forEach((bl, j) => {
+    const b = document.createElement("div"); b.className = "blk";
+    const ta = document.createElement("textarea"); ta.value = bl.texto; ta.ariaLabel = `Texto ${j+1} de la story ${i+1}`;
+    ta.oninput = () => { bl.texto = ta.value; redraw(); };
+    const r = document.createElement("div"); r.className = "row";
+    const lt = document.createElement("label"); lt.className = "hint"; lt.style.cssText = "flex:1 1 160px;display:flex;align-items:center;gap:8px;margin:0";
+    const sz = document.createElement("input"); sz.type = "range"; sz.min = .6; sz.max = 1.4; sz.step = .05; sz.value = bl.tam || 1; sz.style.flex = "1";
+    sz.oninput = () => { bl.tam = +sz.value; redraw(); }; lt.append("Tamaño", sz);
+    const del = document.createElement("button"); del.className = "btn sec sm"; del.textContent = "Quitar"; del.onclick = () => { s.bloques.splice(j,1); rehacer(); };
+    r.append(lt, del); b.append(ta, r); det.append(b);
+  });
+  const add = document.createElement("button"); add.className = "btn sec sm"; add.style.marginTop = "8px"; add.textContent = "Añadir texto";
+  add.onclick = () => { s.bloques.push({ texto:"Nuevo texto", rol:"cuerpo", estilo:"libre", zona:"centro", tam:1 }); rehacer(); };
+  det.append(add);
+  // Más opciones (para quien quiera afinar)
+  const mas = document.createElement("details"), ms = document.createElement("summary"); ms.textContent = "Más opciones de diseño"; mas.append(ms);
+  const r1 = document.createElement("div"); r1.className = "row";
+  const cs = sel(COMP_N, s.composicion || "completa", v => { ponerComposicion(s, v); rehacer(); }); cs.ariaLabel = "Composición"; cs.style.flex = "1 1 100%";
+  const ps = sel(PAL_N, s.paleta, v => { s.paleta = v; redraw(); }); ps.ariaLabel = "Colores"; ps.style.flex = "1 1 100%";
+  r1.append(ps); if (s.foto != null) r1.prepend(cs);
+  const es = sel({ arriba:"Foto: ver la parte de arriba", centro:"Foto: ver el centro", abajo:"Foto: ver la parte de abajo" }, s.enfoque || "centro", v => { s.enfoque = v; redraw(); }); es.style.flex = "1 1 100%";
+  const ol = document.createElement("label"); ol.className = "hint"; ol.style.cssText = "flex:1 1 100%;display:flex;align-items:center;gap:8px;margin:0";
+  const os = document.createElement("input"); os.type = "range"; os.min = 0; os.max = .6; os.step = .05; os.value = s.oscurecer ?? .2; os.style.flex = "1";
+  os.oninput = () => { s.oscurecer = +os.value; redraw(); }; ol.append("Oscurecer la foto", os);
+  const al = sel({ izquierda:"Texto a la izquierda", centro:"Texto centrado" }, s.alinear || "izquierda", v => { s.alinear = v; redraw(); }); al.style.flex = "1 1 100%";
+  if (s.foto != null && !enMarco) r1.append(es, ol, al); else if (s.foto == null) r1.append(al);
+  mas.append(r1);
+  s.bloques.forEach((bl, j) => {
+    const r = document.createElement("div"); r.className = "row"; r.style.marginTop = "8px";
+    const t = document.createElement("div"); t.className = "hint"; t.style.flex = "1 1 100%"; t.style.margin = "0"; t.textContent = `Texto ${j+1}: «${bl.texto.slice(0, 40)}${bl.texto.length > 40 ? "…" : ""}»`;
+    const z = sel(enMarco ? { arriba:"Encima de la foto", abajo:"Debajo de la foto" } : ZON_N, enMarco && bl.zona === "centro" ? "abajo" : bl.zona, v => { bl.zona = v; redraw(); }); z.ariaLabel = "Dónde va";
+    r.append(t, sel(ROL_N, bl.rol, v => { bl.rol = v; redraw(); }), sel(EST_N, bl.estilo, v => { bl.estilo = v; redraw(); }), z);
+    mas.append(r);
+  });
+  ed.append(row, det, mas);
+  if (s.sticker) { const st = document.createElement("p"); st.className = "stk"; st.textContent = "En Instagram añade: " + s.sticker + " (en el recuadro punteado)"; ed.prepend(st); }
+  wrap.append(box, warn, ed);
+  // dibujar cuando el elemento ya está en la página
+  queueMicrotask(redraw);
+  return wrap;
+}
 async function renderResult(){
   const strip = $("#strip"); strip.textContent = ""; live = [];
   const has = !!seq?.stories?.length;
   $("#resEmpty").hidden = has; $("#tweak").hidden = !has; $("#dlAll").hidden = !has;
+  $("#dlAll").textContent = puedeCompartir() ? "Subir todas" : "Descargar todas";
+  $("#dlHint").textContent = has && puedeCompartir() ? "Al subir, elige Instagram › Historia en el menú de compartir. Los stickers se añaden ya en Instagram, en el recuadro punteado." : "";
   $("#progBox").hidden = !(has && isAdmin && /^\d+$/.test(brands[current]?.metricool_blog_id || ""));
   if (!has) return;
   const b = brands[current]; await fontsReady(b);
-  seq.stories.forEach((s, i) => {
-    const wrap = document.createElement("div"); wrap.className = "story";
-    const cv = document.createElement("canvas"); cv.width = W; cv.height = H; cv.setAttribute("role","img"); cv.ariaLabel = "Story " + (i+1);
-    const warn = document.createElement("p"); warn.className = "hint";
-    const redraw = () => { warn.textContent = drawStory(cv, s, brands[current], photos) ? "El texto se sale de la zona segura: acórtalo o cámbialo de zona." : ""; };
-    live.push({ cv, s });
-    const ed = document.createElement("div"); ed.className = "ed";
-    const row = document.createElement("div"); row.className = "row";
-    { const d = document.createElement("button"); d.className = "btn sm"; d.textContent = "Guardar"; d.onclick = () => save(cv, i, d); row.append(d); }
-    const fotoMap = { "": "Fondo de color" }; photos.forEach((m, k) => fotoMap[k] = (m.tagName === "VIDEO" ? "Vídeo " : "Foto ") + (k+1));
-    const fs = sel(fotoMap, s.foto ?? "", v => { s.foto = v === "" ? null : +v; if (s.foto == null) s.fotos = []; else { s.fotos = (s.fotos || []).slice(); s.fotos[0] = s.foto; } s.recorte = null; renderResult(); }); fs.style.flex = "1";
-    const cs = sel(COMP_N, s.composicion || "completa", v => {
-      s.composicion = v;
-      // si la composición pide más fotos, coge las siguientes que hayas subido
-      const n = COMP_FOTOS[v] || 1, base = s.foto ?? 0;
-      if (photos.length) { s.foto = s.foto ?? 0; const f = (s.fotos || []).filter(k => k < photos.length); for (let k = 0; f.length < n && k < photos.length; k++) { const c = (base + k) % photos.length; if (!f.includes(c)) f.push(c); } s.fotos = f.slice(0, Math.max(n, 1)); s.fotos[0] = s.foto; }
-      renderResult();   // cambian los controles que tienen sentido para esta composición
-    }); cs.style.flex = "1 1 100%"; cs.ariaLabel = "Composición";
-    const enMarco = (s.composicion === "marco" || s.composicion === "mini") && s.foto != null;
-    const ps = sel(PAL_N, s.paleta, v => { s.paleta = v; redraw(); }); ps.style.flex = "1";
-    const ft = document.createElement("label"); ft.className = "hint"; ft.style.cssText = "flex:1 1 100%;display:flex;align-items:center;gap:8px;margin:0";
-    const ftr = document.createElement("input"); ftr.type = "range"; ftr.min = .6; ftr.max = 2.2; ftr.step = .05; ftr.value = s.fotoTam || 1; ftr.style.flex = "1";
-    ftr.oninput = () => { s.fotoTam = +ftr.value; redraw(); };
-    ft.append("Tamaño de la foto", ftr); ft.hidden = s.foto == null;
-    const rb = document.createElement("button"); rb.className = "btn sec sm"; rb.textContent = s.recorte ? "Recortar ✓" : "Recortar foto"; rb.hidden = s.foto == null;
-    rb.onclick = () => { const im = mediaOf(photos[s.foto]); if (im) editarRecorte(im, s.recorte, r => { s.recorte = r; rb.textContent = r ? "Recortar ✓" : "Recortar foto"; redraw(); }); };
-    row.append(fs, ps, cs, ft, rb);
-    const det = document.createElement("details"), sum = document.createElement("summary");
-    sum.textContent = "Cambiar textos y colocación"; det.append(sum);
-    const enf = document.createElement("div"); enf.className = "row";
-    const es = sel({ arriba:"Foto: ver arriba", centro:"Foto: ver centro", abajo:"Foto: ver abajo" }, s.enfoque || "centro", v => { s.enfoque = v; redraw(); }); es.style.flex = "1";
-    const os = document.createElement("input"); os.type = "range"; os.min = 0; os.max = .6; os.step = .05; os.value = s.oscurecer ?? .2; os.ariaLabel = "Oscurecer foto"; os.style.flex = "1";
-    os.oninput = () => { s.oscurecer = +os.value; redraw(); };
-    const al = sel({ izquierda:"Texto a la izquierda", centro:"Texto centrado" }, s.alinear || "izquierda", v => { s.alinear = v; redraw(); }); al.style.flex = "1 1 100%";
-    es.ariaLabel = "Qué parte de la foto se ve"; al.ariaLabel = "Alineación del texto";
-    if (s.foto != null && !enMarco) enf.append(es, os, al);   // en las capturas con marco no hacen nada
-    else if (s.foto == null) enf.append(al);
-    det.append(enf);
-    s.bloques.forEach((bl, j) => {
-      const box = document.createElement("div"); box.className = "blk";
-      const ta = document.createElement("textarea"); ta.value = bl.texto; ta.ariaLabel = `Texto ${j+1} de la story ${i+1}`;
-      ta.oninput = () => { bl.texto = ta.value; redraw(); };
-      const r = document.createElement("div"); r.className = "row";
-      const del = document.createElement("button"); del.className = "btn sec sm"; del.textContent = "Quitar"; del.onclick = () => { s.bloques.splice(j,1); renderResult(); };
-      const sz = document.createElement("input"); sz.type = "range"; sz.min = .6; sz.max = 1.4; sz.step = .05; sz.value = bl.tam || 1; sz.ariaLabel = "Tamaño"; sz.style.flex = "1 1 100%";
-      sz.oninput = () => { bl.tam = +sz.value; redraw(); };
-      r.append(sel(ROL_N, bl.rol, v => { bl.rol = v; redraw(); }), sel(EST_N, bl.estilo, v => { bl.estilo = v; redraw(); }), (() => { const z = sel(enMarco ? { arriba:"Encima de la foto", abajo:"Debajo de la foto" } : ZON_N, enMarco && bl.zona === "centro" ? "abajo" : bl.zona, v => { bl.zona = v; redraw(); }); z.ariaLabel = "Dónde va"; return z; })(), sz, del);
-      box.append(ta, r); det.append(box);
-    });
-    const add = document.createElement("button"); add.className = "btn sec sm"; add.style.marginTop = "8px"; add.textContent = "Añadir texto";
-    add.onclick = () => { s.bloques.push({ texto:"Nuevo texto", rol:"cuerpo", estilo:"libre", zona:"centro", tam:1 }); renderResult(); };
-    det.append(add);
-    ed.append(row, det);
-    if (s.sticker) { const st = document.createElement("p"); st.className = "stk"; st.textContent = "En Instagram añade: " + s.sticker; ed.prepend(st); }
-    wrap.append(cv, warn, ed); strip.append(wrap); redraw();
-  });
+  seq.stories.forEach((s, i) => strip.append(buildStory(s, i)));
   startLoop();
 }
 const DEMO = [{"foto": null, "paleta": "marca", "bloques": [{"texto": "«No sé qué subir hoy»", "rol": "pensamiento", "estilo": "libre", "zona": "arriba"}, {"texto": "Te pasa más de lo que crees.", "rol": "titulo", "estilo": "caja", "zona": "centro"}, {"texto": "Cuenta aquí qué tienes entre manos y te la montamos en un minuto.", "rol": "cuerpo", "estilo": "libre", "zona": "abajo"}]}, {"foto": null, "paleta": "clara", "bloques": [{"texto": "3 pasos", "rol": "destacado", "estilo": "libre", "zona": "arriba"}, {"texto": "1. Sube tus fotos\n2. Cuenta qué quieres decir\n3. Descarga y publica", "rol": "cuerpo", "estilo": "libre", "zona": "centro"}]}, {"foto": null, "paleta": "seria", "bloques": [{"texto": "Con tu voz y tus colores.", "rol": "pensamiento", "estilo": "libre", "zona": "centro"}, {"texto": "Escríbeme STORIES", "rol": "titulo", "estilo": "caja-invertida", "zona": "abajo"}]}];
