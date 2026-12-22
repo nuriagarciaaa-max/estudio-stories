@@ -168,7 +168,8 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
         <div class="card">
           <div class="step">1. Tus fotos y vídeos</div>
           <div class="drop" id="drop" tabindex="0" role="button">Toca para elegir fotos o vídeos<br><span class="hint">hasta 6, o arrástralos aquí. Sin fotos, se hacen con fondo de color.</span></div>
-          <input type="file" id="file" accept="image/*,video/*" multiple hidden>
+          <input type="file" id="file" accept="image/*,video/*,.heic,.heif,.mov" multiple hidden>
+          <p class="hint" id="cargaMsg" style="margin:6px 0 0"></p>
           <div id="grabarHint"></div>
           <div class="thumbs" id="thumbs"></div>
           <div id="galBox" hidden style="margin-top:14px">
@@ -648,7 +649,7 @@ const sb = window.supabase.createClient(SUPA_URL, SUPA_KEY);
 let isAdmin = false, perfil = null;
 let brands = {};          // id -> marca
 // Versión: si se publica una nueva, la página se actualiza (o avisa si estás a medias)
-const BUILD = "v20261222-1";
+const BUILD = "v20261222-2";
 async function mirarVersion(){
   try {
     const t = await (await fetch(location.pathname + "?nc=" + Date.now(), { cache: "no-store" })).text();
@@ -884,19 +885,47 @@ function addMedia(el){
   blobFromCanvas(c).then(b => { const k = photos.indexOf(el); if (k >= 0) photoBlobs[k] = b; });
   renderThumbs(); rerenderAll(); startLoop();
 }
-function addFiles(files){
-  for (const f of [...files].filter(f => /^(image|video)\//.test(f.type)).slice(0, 6 - photos.length)) {
-    const url = URL.createObjectURL(f);
-    if (f.type.startsWith("video/")) {
-      const v = document.createElement("video"); v._file = f;
-      v.muted = true; v.loop = true; v.playsInline = true; v.preload = "auto"; v.setAttribute("playsinline", ""); v.setAttribute("muted", "");
-      v.onloadeddata = () => { v.onloadeddata = null; v.currentTime = Math.min(.5, (v.duration || 1) / 2); };
-      v.onseeked = () => { v.onseeked = null; addMedia(v); v.play().catch(() => {}); if (v.duration > 60) msg("#genMsg", "Ese vídeo dura más de 60 segundos: en la story se cortará al minuto."); };
-      v.src = url; v.load();
-    } else {
-      const img = new Image(); img._file = f; img.onload = () => addMedia(img); img.src = url;
-    }
+// Las fotos HEIC (iPhone/Mac) no se abren en Chrome: se convierten a JPG en el propio navegador
+let heicLib = null;
+function cargarHeic(){
+  return heicLib ||= new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = "lib/heic2any.min.js"; sc.onload = () => res(window.heic2any); sc.onerror = rej; document.head.append(sc); });
+}
+const esHeic = f => /image\/hei[cf]/i.test(f.type) || /\.hei[cf]$/i.test(f.name || "");
+let cargando = 0;
+function avisoCarga(d){ cargando += d; $("#cargaMsg").textContent = (cargando > 0 ? `Cargando ${cargando === 1 ? "1 archivo" : cargando + " archivos"}…` : ""); }
+async function addFiles(files){
+  const lista = [...files].filter(f => /^(image|video)\//.test(f.type) || esHeic(f) || /\.(mov|mp4|m4v)$/i.test(f.name || ""));
+  const raros = [...files].length - lista.length;
+  if (raros) msg("#genMsg", "Algún archivo no es una foto ni un vídeo y no lo he podido usar.");
+  for (let f of lista.slice(0, Math.max(0, 6 - photos.length - cargando))) {
+    avisoCarga(1);
+    try {
+      if (esHeic(f)) {
+        try {
+          const h = await cargarHeic();
+          const out = await h({ blob: f, toType: "image/jpeg", quality: .9 });
+          f = new File([Array.isArray(out) ? out[0] : out], (f.name || "foto").replace(/\.hei[cf]$/i, "") + ".jpg", { type: "image/jpeg" });
+        } catch { msg("#genMsg", `No he podido abrir «${f.name}». Prueba a exportarla como JPG.`); avisoCarga(-1); continue; }
+      }
+      const url = URL.createObjectURL(f);
+      const esVideo = f.type.startsWith("video/") || /\.(mov|mp4|m4v)$/i.test(f.name || "");
+      if (esVideo) {
+        const v = document.createElement("video"); v._file = f;
+        v.muted = true; v.loop = true; v.playsInline = true; v.preload = "auto"; v.setAttribute("playsinline", ""); v.setAttribute("muted", "");
+        const t = setTimeout(() => { if (!v._ok) { v._ok = true; avisoCarga(-1); msg("#genMsg", `El vídeo «${f.name}» no se puede leer en este navegador. Prueba con Safari o expórtalo en MP4.`); } }, 25000);
+        v.onloadeddata = () => { v.onloadeddata = null; v.currentTime = Math.min(.5, (v.duration || 1) / 2); };
+        v.onseeked = () => { v.onseeked = null; if (v._ok) return; v._ok = true; clearTimeout(t); avisoCarga(-1); addMedia(v); v.play().catch(() => {}); if (v.duration > 60) msg("#genMsg", "Ese vídeo dura más de 60 segundos: en la story se cortará al minuto."); };
+        v.onerror = () => { if (v._ok) return; v._ok = true; clearTimeout(t); avisoCarga(-1); msg("#genMsg", `El vídeo «${f.name}» no se puede leer en este navegador. Prueba con Safari o expórtalo en MP4.`); };
+        v.src = url; v.load();
+      } else {
+        const img = new Image(); img._file = f;
+        img.onload = () => { avisoCarga(-1); addMedia(img); };
+        img.onerror = () => { avisoCarga(-1); msg("#genMsg", `No he podido abrir «${f.name}». Prueba a exportarla como JPG.`); };
+        img.src = url;
+      }
+    } catch { avisoCarga(-1); }
   }
+  if (lista.length > Math.max(0, 6 - photos.length)) msg("#genMsg", "Puedes usar hasta 6 fotos o vídeos por secuencia.");
 }
 function renderThumbs(){
   const t = $("#thumbs"); t.textContent = "";
