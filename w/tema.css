@@ -129,3 +129,4 @@ body .cbf .hero em,body .cbf .form em,body .cbf .oscuro em{color:#e63a52!importa
 body .cbf .kick,body .cbf .eti{letter-spacing:0;text-transform:none;font-size:14px;color:#9e182b}
 body .cbf .hero .kick,body .cbf .oscuro .eti{color:#fff!important}
 body .cbf .eti:before{display:none}
+body .cbf .badge{background:#fff!important;color:#0f0f0f!important}
