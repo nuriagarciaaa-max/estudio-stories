@@ -109,3 +109,9 @@ body .cb .formsec{background:#fff!important}
 .cb-wa{display:none!important}
 body .cb .nav .b{white-space:nowrap}
 .c-section:has(.cb) *:has(>.cb){max-width:none!important;width:100%!important;padding:0!important;margin:0!important}
+body .cb .ih .chips b{font-family:Montserrat,system-ui,sans-serif!important;font-style:normal!important;font-weight:700!important;font-size:inherit!important;color:#9e182b!important}
+body .cb .ih h1{font-weight:800!important;line-height:1.08!important}
+body .cb[lang=ca]:has(>.ih){width:100vw!important;margin-left:calc(50% - 50vw)!important}
+body .cb[lang=ca] .ih h1{font-size:clamp(2.2rem,5.6vw,4rem)!important;margin:12px 0 0!important}
+body .cb[lang=ca] .ih .lead{margin-top:18px!important}
+.c-section:has(.cb[lang=ca]>.ih){padding-top:0!important}
