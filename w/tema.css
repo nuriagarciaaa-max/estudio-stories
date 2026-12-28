@@ -116,3 +116,16 @@ body .cb[lang=ca] .ih h1{font-size:clamp(2.2rem,5.6vw,4rem)!important;margin:12p
 body .cb[lang=ca] .ih .lead{margin-top:18px!important}
 .c-section:has(.cb[lang=ca]>.ih){padding-top:0!important}
 @media(max-width:600px){body .cb .nav .w{padding:0 14px!important}body .cb .nav .b{padding:0 11px!important;font-size:12px!important;min-height:40px!important}body .cb .nav .lg27>*{width:31px!important}}
+body .cb .formsec{background:#0f0f0f!important;color:#fff!important}
+body .cb .formsec:before{display:none}
+body .cb .formsec h2,body .cb .formsec li{color:#fff!important}
+body .cb .formsec h2 em{color:#e63a52!important}
+body .cb .formsec .lead{color:#d6d6d6!important}
+body .cbf{--negro:#0f0f0f;--texto:#0f0f0f;--rosa:#e63a52;--rosa-claro:#f2f2f2;--granate:#9e182b}
+body .cbf em{font-family:Montserrat,system-ui,sans-serif!important;font-style:normal!important;font-weight:inherit!important;letter-spacing:-.02em}
+body .cbf .hero,body .cbf .form,body .cbf .top,body .cbf .oscuro,body .cbf header,body .cbf footer{background:#0f0f0f!important}
+body .cbf .pink,body .cbf .rosa{background:#f2f2f2!important}
+body .cbf .hero em,body .cbf .form em,body .cbf .oscuro em{color:#e63a52!important}
+body .cbf .kick,body .cbf .eti{letter-spacing:0;text-transform:none;font-size:14px;color:#9e182b}
+body .cbf .hero .kick,body .cbf .oscuro .eti{color:#fff!important}
+body .cbf .eti:before{display:none}
