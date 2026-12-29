@@ -1,0 +1,16 @@
+@media(min-width:981px){body #cb27 .top nav{display:none}body #cb27 .top .w{gap:14px}body #cb27 .top .w>.btn{margin-left:auto}body #cb27 .mb{display:block}body #cb27 .mb:hover{background:#0f0f0f;color:#fff}body #cb27 .ov{--m:calc(max(0px,(100vw - 1200px)/2) + max(4vw,18px));padding-inline:var(--m);gap:4px}body #cb27 .ov a{font-size:clamp(44px,min(5.4vw,10vh),80px);line-height:1.15;width:fit-content;transition:transform .3s}body #cb27 .ov a:hover,body #cb27 .ov a:focus-visible{transform:translateX(16px)}body #cb27 .ov button{right:var(--m);cursor:pointer}}
+body .h27 .w ul,body .h27 .menu,body .h27 .burger{display:none!important}
+body .h27 .w{display:flex!important;align-items:center;gap:14px!important}
+body .h27 .w>.logo{margin-right:auto!important}
+body .h27 .w>:not(.logo){margin-left:0!important}
+.mb27{flex:none;min-height:44px;padding:0 18px;border-radius:99px;border:0;background:#f2f2f2;color:#9e182b;font:700 14px/1 Montserrat,system-ui,sans-serif;cursor:pointer}
+.mb27:hover{background:#0f0f0f;color:#fff}
+.mb27:focus-visible{outline:3px solid #9e182b;outline-offset:3px}
+.ov27{--m:28px;position:fixed;inset:0;z-index:9999;background:#9e182b;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:28px var(--m);clip-path:circle(0 at calc(100% - var(--m) - 40px) 36px);visibility:hidden;transition:clip-path .6s cubic-bezier(.7,0,.2,1),visibility 0s .6s}
+.ov27.o{clip-path:circle(150% at calc(100% - var(--m) - 40px) 36px);visibility:visible;transition:clip-path .6s cubic-bezier(.7,0,.2,1)}
+.ov27 a{font:800 38px/1.3 Montserrat,system-ui,sans-serif;letter-spacing:-.03em;color:#fff!important;text-decoration:none!important;width:fit-content;transition:transform .3s}
+.ov27 a:hover,.ov27 a:focus-visible{transform:translateX(16px)}
+.ov27 button{position:absolute;top:12px;right:18px;min-height:44px;padding:0 18px;border-radius:99px;border:0;background:#fff;color:#9e182b;font:700 14px Montserrat,system-ui,sans-serif;cursor:pointer}
+@media(min-width:981px){.ov27{--m:calc(max(0px,(100vw - 1200px)/2) + max(4vw,18px));gap:4px}.ov27 a{font-size:clamp(44px,min(5.4vw,10vh),80px);line-height:1.15}.ov27 button{right:var(--m)}}
+@media(max-width:700px){body .h27:not(.a27) .w>a:not(.logo){display:none!important}body .h27 .w{gap:8px!important}.a27 .mb27{padding:0 13px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){.ov27,.ov27 a{transition:none!important}}
